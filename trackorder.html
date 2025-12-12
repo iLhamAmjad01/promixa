@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Track Order — Promixa Life Sciences</title>
+  <link rel="icon" type="image/png" href="promixa.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* small page-specific adjustments to align with header/footer */
+    main.track-page { padding: 28px 18px; max-width: var(--max-width); margin: 88px auto 48px; box-sizing: border-box; }
+    .track-card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); border:1px solid rgba(11,120,209,0.04); }
+    .track-form { display:flex; gap:10px; align-items:center; }
+    .track-form input[type="text"]{ flex:1; padding:10px 12px; border-radius:8px; border:1px solid #e6eef8; font-size:16px; }
+    .track-steps { margin-top:18px; }
+    .track-empty { color:var(--muted); padding:18px; border-radius:8px; background:linear-gradient(180deg,#fff,#fbfdff); border:1px solid rgba(11,120,209,0.04); }
+    @media (max-width:640px){ .track-form{ flex-direction:column; align-items:stretch } .track-form .btn{ width:100% } }
+  </style>
+</head>
+<body>
+  <!-- header (keeps consistent navigation) -->
+  <!-- ...existing header markup replicated from index.html (brand + nav) ... -->
+  <header class="navbar">
+    <div class="container nav full-bleed">
+      <div class="header-inner">
+        <div class="brand">
+          <img src="promixa.png" alt="Promixa Life Sciences logo" class="logo-img">
+          <h1 class="brand-name">Promixa Life Sciences</h1>
+        </div>
+
+        <nav id="siteNav" class="nav-links" role="navigation">
+          <a href="index.html">Home</a>
+          <a href="index.html">Products</a>
+          <a id="navCartCount" href="cart.html">Cart</a>
+          <a href="trackorder.html" class="active">Track Order</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="track-page">
+    <div class="track-card">
+      <h2 style="margin-top:0">Track your order</h2>
+      <p class="small-muted">Enter your order ID to view the latest status and delivery updates.</p>
+
+      <form id="trackForm" class="track-form" action="" method="get" onsubmit="return false;">
+        <label for="trackId" class="visually-hidden">Order ID</label>
+        <input id="trackId" name="order" type="text" placeholder="Enter Order ID (e.g. ORD_12345)" aria-label="Order ID" autocomplete="off">
+        <div style="display:flex;gap:8px">
+          <button id="trackSubmit" class="btn primary" type="button">Track</button>
+          <a href="index.html" class="btn ghost" style="align-self:center;display:inline-flex;align-items:center;justify-content:center;">Back</a>
+        </div>
+      </form>
+
+      <div id="trackResults" class="track-steps" aria-live="polite" style="margin-top:16px">
+        <div class="track-empty">No order tracked yet. Enter an Order ID and click Track.</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- footer replicated from index for consistency -->
+  <footer class="footer">
+    <div class="container footer-grid" style="gap:18px;align-items:start">
+      <div class="footer-column" style="min-width:240px">
+        <div class="brand" style="gap:10px;align-items:flex-start">
+          <img src="promixa.png" alt="Promixa Life Sciences" style="height:44px;width:44px;object-fit:contain;border-radius:6px">
+          <div>
+            <h3 style="margin:0;color:var(--primary);font-size:16px">Promixa Life Sciences</h3>
+            <div class="small-muted" style="margin-top:6px;font-size:13px">Trusted healthcare products for home and clinic.</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-column" style="min-width:160px">
+        <h4 style="margin-bottom:8px">Quick Links</h4>
+        <ul class="footer-links" style="margin:0;padding:0">
+          <li style="margin:6px 0"><a href="index.html">Home</a></li>
+          <li style="margin:6px 0"><a href="index.html">Products</a></li>
+          <li style="margin:6px 0"><a href="cart.html">Cart</a></li>
+          <li style="margin:6px 0"><a href="admin.html">Admin</a></li>
+        </ul>
+      </div>
+      <div class="footer-column" style="min-width:220px">
+        <h4 style="margin-bottom:8px">Details</h4>
+        <p class="small-muted" style="margin:0 0 8px 0;line-height:1.4">
+          Promixa Life Sciences<br>
+          123 Health Ave, Suite 200<br>
+         
+          Cityville, ST 12345
+        </p>
+      </div>
+      <div class="footer-column footer-contact" style="min-width:180px">
+        <h4 style="margin-bottom:8px">Support</h4>
+        <ul class="footer-links" style="margin:0;padding:0">
+          <li style="margin:6px 0"><a href="shipping.html">Shipping & Delivery</a></li>
+          <li style="margin:6px 0"><a href="returns.html">Returns & Exchanges</a></li>
+          <li style="margin:6px 0"><a href="faq.html">FAQs</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container" style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div class="small-muted">© Promixa Life Sciences — All rights reserved.</div>
+        <div class="small-muted">
+          <a href="terms.html">Terms &amp; Conditions</a> • Site map • Accessibility • Cookie preferences
+        </div>
+         <div class="small-muted">
+          <a href="Developer details"> Developed by ILham amjad</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Helper to render a simple mocked tracking timeline.
+    function renderTracking(id){
+      const container = document.getElementById('trackResults');
+      if(!id){
+        container.innerHTML = '<div class="track-empty">No order tracked yet. Enter an Order ID and click Track.</div>';
+        return;
+      }
+      // Example: simple deterministic mock based on id hash for variety
+      const now = new Date();
+      const steps = [
+        { step: 'Order received', time: new Date(now.getTime() - 1000*60*60*24*3) },
+        { step: 'Picked & packed', time: new Date(now.getTime() - 1000*60*60*24*2) },
+        { step: 'Shipped', time: new Date(now.getTime() - 1000*60*60*24*1) },
+        { step: 'Out for delivery', time: new Date(now.getTime() - 1000*60*60*6) },
+        { step: 'Delivered', time: new Date(now.getTime() - 1000*60*60*1) }
+      ];
+      // Choose a pseudo-status based on string length to simulate in-progress vs delivered
+      const idx = Math.min(Math.floor((id.length % 6)), steps.length);
+      const shown = steps.slice(0, Math.max(1, Math.min(steps.length, idx+1)));
+      let html = `<div style="font-weight:700;margin-bottom:8px">Tracking: ${id}</div>`;
+      html += '<ol style="padding-left:18px;margin:0">';
+      shown.forEach(s=>{
+        html += `<li style="margin-bottom:8px"><strong>${s.step}</strong><div class="small muted">${s.time.toLocaleString()}</div></li>`;
+      });
+      html += '</ol>';
+      if(shown.length < steps.length){
+        html += `<div style="margin-top:12px" class="small muted">Current status: <strong>${shown[shown.length-1].step}</strong> — update expected soon.</div>`;
+      } else {
+        html += `<div style="margin-top:12px;color:#0b8a47;font-weight:700">Delivered</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    // wire up form and check for query param on load
+    (function(){
+      const form = document.getElementById('trackForm');
+      const input = document.getElementById('trackId');
+      const submit = document.getElementById('trackSubmit');
+
+      function handleTrack(id){
+        if(!id) return;
+        // push state so ?order=ID is visible
+        const url = new URL(window.location.href);
+        url.searchParams.set('order', id);
+        history.replaceState({}, '', url.toString());
+        renderTracking(id);
+      }
+
+      submit.addEventListener('click', function(){
+        const id = (input.value || '').trim();
+        if(!id) { input.focus(); return; }
+        handleTrack(id);
+      });
+
+      // allow Enter inside input
+      input.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); submit.click(); }
+      });
+
+      // if page loaded with ?order=..., auto-run
+      const params = new URLSearchParams(window.location.search);
+      const preset = params.get('order');
+      if(preset){
+        input.value = preset;
+        setTimeout(()=> handleTrack(preset), 80);
+      }
+    })();
+  </script>
+</body>
+</html>

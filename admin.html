@@ -1,0 +1,2033 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PROMIXA — Admin Dashboard</title>
+
+  <!-- Load same fonts used by the storefront for visual consistency -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Montserrat:wght@600;700&family=Orbitron:wght@700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      /* Theme variables aligned with index (purple primary) */
+      --primary: #A020F0;
+      --primary-600: #7b00d6;
+      --bg: #f6fbff;
+      --card-bg: #ffffff;
+      --muted: #596074;
+      --accent: rgba(160, 32, 240, 0.08);
+      --shadow: 0 6px 18px rgba(160, 32, 240, 0.08);
+      --shadow-soft: 0 10px 30px rgba(160, 32, 240, 0.06);
+      --radius: 12px;
+      --max-width: 1200px;
+      --font-sans: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      --font-display: 'Montserrat', 'Orbitron', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: var(--font-sans);
+      color: #0f172a;
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    /* Defensive: prevent horizontal scrolling in admin UI */
+    html, body {
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ensure grid container doesn't force overflow */
+    .app { min-width: 0; box-sizing: border-box; }
+
+    /* make images responsive in admin panels too */
+    img { max-width: 100%; height: auto; display:block; }
+
+    /* tighten main/topbar padding on small screens to avoid shifting */
+    @media (max-width:750px){
+      .main, .topbar, .sidebar { box-sizing: border-box; padding-left: 12px; padding-right: 12px; }
+      .sidebar { left: 0; right: auto; } /* avoid accidental horizontal shift when sidebar animates */
+    }
+
+    /* minor: ensure tables inside cards don't cause horizontal overflow on narrow screens */
+    .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* Layout */
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 0;
+      min-height: 100vh;
+      max-width: 100%;
+    }
+
+    /* Sidebar (re-themed to purple) */
+    .sidebar {
+      background: linear-gradient(0deg, var(--primary), var(--primary-600));
+      color: #943a8a;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: var(--shadow-soft);
+      border-radius: calc(var(--radius) + 2px);
+      border: 1px solid rgba(160, 32, 240, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .brand .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .brand .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+
+    /* Brand text uses display font and gradient like storefront */
+    .brand h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      margin: 0;
+      font-weight: 750;
+      background: linear-gradient(135deg, #f4f2f5, var(--primary-600));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      color: rgba(255, 255, 255, 0.95);
+      font-weight: 600;
+      font-size: 14px;
+      transition: transform .12s ease, background .12s ease;
+    }
+
+    .nav a .icon {
+      width: 32px;
+      text-align: center;
+      font-size: 16px
+    }
+
+    .nav a.active {
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.02)
+    }
+
+    .nav a:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-2px);
+      color: #fff;
+    }
+
+    .sidebar .spacer {
+      flex: 1
+    }
+
+    .sidebar small {
+      display: block;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 12px;
+      margin-top: 6px
+    }
+
+    /* Main content uses storefront spacing and card styles */
+    .main {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      width: 100%;
+      font-family: var(--font-sans);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar .left {
+      display: flex;
+      align-items: center;
+      gap: 18px
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 800;
+      font-family: var(--font-display);
+      color: var(--primary-600);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--primary), var(--primary-600));
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(160, 32, 240, 0.08);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid rgba(11, 120, 209, 0.06);
+      color: var(--primary);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .btn.primary {
+      background: linear-gradient(90deg, var(--primary), var(--primary-600));
+      color: #fff;
+    }
+
+    /* Dashboard grid + cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(160, 32, 240, 0.06);
+      border: 1px solid rgba(160, 32, 240, 0.04);
+    }
+
+    .metrics .value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-600);
+    }
+
+    .metrics .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px
+    }
+
+    /* Recent sections across 2 columns */
+    .recent-row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .empty {
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-weight: 600;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffffff, #fbfbff);
+      border: 1px solid rgba(160, 32, 240, 0.03);
+    }
+
+    /* Footer uses subtle purple tone */
+    footer {
+      background: linear-gradient(180deg, rgba(160, 32, 240, 0.06) 0%, rgba(160, 32, 240, 0.02) 100%);
+      color: #0d1b2a;
+      padding: 14px 20px;
+      border-radius: 8px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      border: 1px solid rgba(160, 32, 240, 0.03);
+    }
+
+    /* Responsive */
+    @media (max-width:1000px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .app {
+        grid-template-columns: 220px 1fr;
+      }
+    }
+
+    @media (max-width:750px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 260px;
+        transform: translateX(-110%);
+        transition: transform .25s ease;
+        z-index: 80;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main {
+        padding: 14px;
+        margin-top: 58px;
+      }
+
+      .topbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 0;
+        padding: 10px 14px;
+        background: var(--bg);
+        z-index: 120;
+        box-shadow: 0 8px 30px rgba(2, 6, 23, 0.06);
+        gap: 10px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .recent-row {
+        grid-template-columns: 1fr;
+      }
+
+      .orders-grid {
+        display: block;
+      }
+
+      .orders-grid>div,
+      .orders-grid>aside {
+        width: 100%;
+      }
+    }
+
+    /* Small helpers */
+    .muted {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .pill {
+      background: rgba(15, 23, 42, 0.03);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 700
+    }
+
+    /* --- Responsive admin polish (append) --- */
+
+    /* Make topbar sticky and reserve space when fixed on small screens */
+    @media (max-width:750px) {
+      .topbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 0;
+        padding: 10px 14px;
+        background: var(--bg);
+        z-index: 120;
+        box-shadow: 0 8px 30px rgba(2, 6, 23, 0.06);
+        gap: 10px;
+      }
+
+      .main {
+        padding-top: 72px;
+      }
+
+      /* ensure content not hidden under fixed topbar */
+    }
+
+    /* Collapsible sidebar: slide in/out with overlay handled by existing JS */
+    @media (max-width:750px) {
+      .sidebar {
+        width: 260px;
+        transform: translateX(-112%);
+        transition: transform .26s ease;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        z-index: 130;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 12px 0 40px rgba(2, 6, 23, 0.12);
+      }
+    }
+
+    /* Ensure cards and panels span full width on small screens */
+    @media (max-width:1000px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width:750px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .recent-row {
+        grid-template-columns: 1fr;
+      }
+
+      .orders-grid {
+        display: block;
+      }
+
+      .orders-grid>div,
+      .orders-grid>aside {
+        width: 100%;
+      }
+    }
+
+    /* Make tables scrollable inside cards */
+    .table-wrapper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .table {
+      min-width: 720px;
+    }
+
+    /* allow table to be scrolled inside wrapper */
+
+    /* Increase touch targets and make key actions full width on phones */
+    @media (max-width:640px) {
+      .btn {
+        width: 100%;
+        padding: 12px;
+        box-sizing: border-box;
+      }
+
+      .btn.ghost {
+        width: 100%;
+      }
+
+      .pill {
+        display: none;
+      }
+
+      /* save space */
+      input,
+      textarea {
+        font-size: 15px;
+        padding: 10px;
+      }
+    }
+
+    /* Improve spacing for small form rows */
+    @media (max-width:520px) {
+      .topbar .left {
+        gap: 12px;
+      }
+
+      .brand h2 {
+        font-size: 15px;
+      }
+    }
+
+    /* Ensure footer stacks and remains readable */
+    @media (max-width:640px) {
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 13px;
+      }
+    }
+
+    /* accessibility: ensure focus ring visible on mobile focusable elements */
+    :focus {
+      outline: 3px solid rgba(160, 32, 240, 0.12);
+      outline-offset: 2px;
+    }
+
+    /* Make sure the mobile toggle is hidden by default (desktop) */
+    #menuToggle {
+      display: none;
+    }
+
+    /* Mobile: show and style the hamburger; override .btn wide-rule */
+    @media (max-width:750px) {
+      #menuToggle {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 48px !important;
+        height: 48px !important;
+        padding: 0 !important;
+        border-radius: 10px;
+        background: #fff;
+        color: var(--primary-600);
+        border: 1px solid rgba(11, 120, 209, 0.06);
+        box-shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+        cursor: pointer;
+        z-index: 140;
+        /* ensure it does not get stretched by generic .btn rules */
+        min-width: 0 !important;
+        flex: 0 0 auto !important;
+      }
+
+      /* icon sizing fallback if FontAwesome not loaded */
+      #menuToggle i {
+        font-size: 18px;
+        line-height: 1;
+        display: block;
+      }
+    }
+
+    /* Darker header title for better contrast and consistency */
+    .page-title {
+      color: #042238 !important;
+    }
+
+    /* Slightly adjust topbar text color for improved readability */
+    .topbar .small {
+      color: rgba(4, 34, 56, 0.72);
+    }
+
+    /* Hamburger styles for mobile (purple color) */
+    @media (max-width:750px) {
+      #menuToggle {
+        color: var(--primary) !important;
+        background: #9344d3;
+        border: 1px solid rgba(160,32,240,0.12);
+        box-shadow: 0 8px 24px rgba(160,32,240,0.08);
+      }
+      #sidebarCloseMobile {
+        display: flex !important;
+      }
+    }
+    #sidebarCloseMobile {
+      display: none;
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--primary);
+      border: none;
+      box-shadow: 0 2px 8px rgba(160,32,240,0.10);
+      font-size: 24px;
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background .18s;
+    }
+    #sidebarCloseMobile:hover {
+      background: #f6f0fa;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden>
+          <!-- Promixa logo (fallback to leaf icon kept) -->
+          <img src="promixa.png" alt="Promixa logo">
+          <!-- <i class="fa-solid fa-leaf" style="color:var(--green-700);font-size:18px;display:none"></i> -->
+        </div>
+
+        <div>
+          <h2>Promixa</h2>
+          <small style="color:rgba(255,255,255,0.85)">Admin Panel</small>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#" class="active"><span class="icon"><i class="fa-solid fa-house-chimney"></i></span> Dashboard</a>
+        <a href="#" data-view="lowstock"><span class="icon"><i class="fa-solid fa-triangle-exclamation"></i></span> Low
+          Stock</a>
+        <a href="#" data-view="stockdetails"><span class="icon"><i class="fa-solid fa-box"></i></span> Stock Details</a>
+        <a href="#" data-view="products"><span class="icon"><i class="fa-solid fa-tag"></i></span> Products</a>
+        <a href="#" data-view="orders"><span class="icon"><i class="fa-solid fa-cart-shopping"></i></span> Orders</a>
+        <a href="#" data-view="customers"><span class="icon"><i class="fa-solid fa-users"></i></span> Customers</a>
+        <a href="#" data-view="banners"><span class="icon"><i class="fa-solid fa-photo-video"></i></span> Edit Banners</a>
+        <a href="#" data-view="reports"><span class="icon"><i class="fa-solid fa-chart-column"></i></span> Reports</a>
+        <a href="#" data-view="settings"><span class="icon"><i class="fa-solid fa-gear"></i></span> Settings</a>
+        <a href="#" data-view="logout"><span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          Logout</a>
+      </nav>
+
+      <div class="spacer"></div>
+
+      <div>
+        <small>Version 1.0.0</small>
+      </div>
+
+      <!-- Mobile close (X) button inside sidebar -->
+      <button id="sidebarCloseMobile" aria-label="Close menu">&#10005;</button>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- Topbar (mobile toggle + title + actions) -->
+      <div class="topbar">
+        <div class="left">
+          <button id="menuToggle" class="btn ghost" aria-expanded="false" title="Toggle menu">
+            <!-- Three lines for hamburger icon, now white color -->
+            <span style="display:flex;flex-direction:column;gap:6px;">
+              <span style="display:block;width:28px;height:4px;background:#fff;border-radius:3px;"></span>
+              <span style="display:block;width:28px;height:4px;background:#fff;border-radius:3px;"></span>
+              <span style="display:block;width:28px;height:4px;background:#fff;border-radius:3px;"></span>
+            </span>
+          </button>
+          <div>
+            <div class="page-title">Dashboard</div>
+            <div class="small muted">Overview & analytics</div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <div class="pill small">Last 30 days (10/2/2025)</div>
+          <button class="btn primary"><i class="fa-solid fa-bolt"></i> Quick Actions</button>
+        </div>
+      </div>
+
+      <!-- Metrics row -->
+      <section class="grid metrics" aria-label="Key metrics">
+        <div class="card">
+          <div class="small muted">Total Orders</div>
+          <div class="value">0</div>
+          <div class="small muted">Last 30 days</div>
+        </div>
+
+        <div class="card">
+          <div class="small muted">Total Revenue</div>
+          <div class="value" style="color: #0b8a47">0.00PKR</div>
+          <div class="small muted">Last 30 days · Avg: $0.00PKR</div>
+        </div>
+
+        <div class="card">
+          <div class="small muted">Pending Orders</div>
+          <div class="value">0</div>
+          <div class="small muted">Within normal range</div>
+        </div>
+
+        <div class="card">
+          <div class="small muted">Products in Stock</div>
+          <div class="value">0</div>
+          <div class="small muted">0 items low on stock</div>
+        </div>
+
+        <!-- Recent orders & customers (span full width) -->
+        <div class="recent-row" style="grid-column:1/-1">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <div style="font-weight:800">Recent Orders</div>
+              <a class="small" href="#" id="viewAllOrdersBtn">View All →</a>
+            </div>
+            <div id="recentOrdersArea">
+              <div class="empty">No recent orders</div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <div style="font-weight:800">Recent Customers</div>
+              <a class="small" href="#" id="viewAllCustomersBtn">View All →</a>
+            </div>
+            <div id="recentCustomersArea">
+              <div class="empty">No customers yet</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add Products panel (hidden by default) -->
+      <section id="adminProductsPanel" style="display:none; margin-top:12px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:800">Products — Admin</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="refreshProducts" class="btn ghost">Refresh</button>
+            </div>
+          </div>
+
+          <div id="productsListArea">
+            <!-- populated by JS -->
+            <div class="small muted">No products loaded yet. Click Refresh or add a product below.</div>
+          </div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px dashed rgba(15,23,42,0.04)">
+
+          <div style="font-weight:700;margin-bottom:8px">Add Product (will appear on storefront after save)</div>
+          <form id="addProdForm" style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="p_name" placeholder="Name" required
+                style="padding:8px;border-radius:8px;border:1px solid #e8eef8;min-width:200px">
+              <input id="p_price" placeholder="Price" type="number" step="0.01" required
+                style="padding:8px;border-radius:8px;border:1px solid #e8eef8;width:140px">
+              <input id="p_stock" placeholder="Stock" type="number" required
+                style="padding:8px;border-radius:8px;border:1px solid #e8eef8;width:120px">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="p_image" placeholder="Image URL"
+                style="padding:8px;border-radius:8px;border:1px solid #e8eef8;min-width:220px">
+              <input id="p_image_file" type="file" accept="image/*"
+                style="padding:8px;border-radius:8px;border:1px solid #e8eef8;width:220px">
+              <input id="p_category" placeholder="Category"
+                style="padding:8px;border-radius:8px;border:1px solid #e8eef8;width:160px">
+              <input id="p_link" placeholder="Product Link"
+                style="padding:8px;border-radius:8px;border:1px solid #e8eef8;width:220px">
+              <label style="display:inline-flex;align-items:center;gap:8px;font-weight:600;">
+                <input id="p_featured" type="checkbox" style="transform:scale(1.05)">
+                Featured
+              </label>
+            </div>
+            <textarea id="p_description" placeholder="Short description" rows="3"
+              style="padding:8px;border-radius:8px;border:1px solid #e8eef8"></textarea>
+            <div style="display:flex;gap:8px">
+              <button type="submit" class="btn primary">Add to index</button>
+              <button type="button" id="clearProdForm" class="btn ghost">Clear</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Stock Details panel -->
+      <section id="stockDetailsPanel" style="display:none; margin-top:12px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:800">Stock Details</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="refreshStockDetails" class="btn ghost">Refresh</button>
+              <button id="saveAllStock" class="btn primary">Save All</button>
+            </div>
+          </div>
+
+          <div id="stockDetailsArea">
+            <div class="small muted">No data loaded yet. Click Refresh.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customers management panel -->
+      <section id="customersPanel" style="display:none; margin-top:12px">
+        <div class="card">
+
+
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div class="card">
+
+
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <div style="font-weight:800">Customers</div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <button id="refreshCustomersBtn" class="btn ghost">Refresh</button>
+                  <button id="exportCustomersBtn" class="btn ghost">Export CSV</button>
+                </div>
+              </div>
+
+              <div id="customersArea">
+                <div class="small muted">No customers yet. Use the form below to add a customer.</div>
+              </div>
+
+              <hr style="margin:14px 0;border:none;border-top:1px dashed rgba(15,23,42,0.04)">
+
+              <div style="font-weight:700;margin-bottom:8px">Add Customer</div>
+              <form id="addCustomerForm" style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <input id="c_name" placeholder="Full name" required
+                    style="padding:8px;border-radius:8px;border:1px solid #e8eef8;min-width:200px">
+                  <input id="c_email" placeholder="Email" type="email" required
+                    style="padding:8px;border-radius:8px;border:1px solid #e8eef8;min-width:200px">
+                  <input id="c_phone" placeholder="Phone"
+                    style="padding:8px;border-radius:8px;border:1px solid #e8eef8;width:160px">
+                </div>
+                <div style="display:flex;gap:8px">
+                  <button type="submit" class="btn primary">Add Customer</button>
+                  <button type="button" id="clearCustomerForm" class="btn ghost">Clear</button>
+                </div>
+              </form>
+            </div>
+      </section>
+
+      <!-- Orders management panel -->
+      <section id="ordersPanel" style="display:none; margin-top:12px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:800">Orders</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="refreshOrdersBtn" class="btn ghost">Refresh</button>
+              <button id="clearOrdersBtn" class="btn ghost">Clear All</button>
+            </div>
+          </div>
+
+          <!-- orders grid: left = list, right = detail + status -->
+          <div class="orders-grid" style="display:grid;grid-template-columns: 1fr 420px; gap:12px;">
+            <div id="ordersListArea">
+              <div class="small muted">No orders yet</div>
+            </div>
+            <aside id="orderDetailPane" style="min-height:200px;border-left:1px solid #eef6fb;padding-left:12px;">
+              <div class="small muted">Select an order to view full details and update status.</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Order details modal -->
+      <div id="orderDetailsOverlay"
+        style="display:none;position:fixed;inset:0;background:rgba(6,38,58,0.45);z-index:140;align-items:center;justify-content:center;padding:20px;">
+        <div class="modal"
+          style="width:100%;max-width:820px;background:#fff;border-radius:12px;padding:16px;box-shadow:0 12px 40px rgba(11,120,209,0.12);">
+          <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center">
+            <h3 id="orderModalTitle" style="margin:0;color:var(--accent)">Order Details</h3>
+            <button id="closeOrderModal" class="btn ghost" style="font-size:16px">✕</button>
+          </div>
+          <div id="orderModalBody" style="margin-top:8px; max-height:60vh; overflow:auto">
+            <!-- populated by JS -->
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+            <!-- Create customer for guest orders (inserted/controlled by JS) -->
+            <button id="createCustomerFromOrderBtn" class="btn ghost" style="display:none">Create Customer</button>
+
+            <button id="markShippedBtn" class="btn primary">Mark Shipped</button>
+            <button id="deleteOrderBtn" class="btn ghost">Delete Order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Banners panel -->
+      <section id="bannersPanel" style="display:none; margin-top:12px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:800">Edit Banners & Videos</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="addBannerBtn" class="btn ghost">Add Slide</button>
+              <button id="saveBannersBtn" class="btn primary">Save Changes</button>
+            </div>
+          </div>
+
+          <div id="bannersListArea">
+            <div class="small muted">No banners configured. Click "Add Slide" to create one.</div>
+          </div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px dashed rgba(15,23,42,0.04)">
+
+          <div style="font-weight:700;margin-bottom:8px">Notes</div>
+          <div class="small muted">You can add image slides (JPG/PNG/WebP) or video slides (MP4). Files uploaded will be stored as data URLs in localStorage for preview/testing. For production you may prefer URLs to hosted assets.</div>
+        </div>
+      </section>
+
+      <!-- Footer uses subtle purple tone -->
+      <footer>
+        <div>© 2024 Promixa life sciences — Admin Panel|
+          developed by ILham amjad
+        </div>
+        <div style="display:flex;gap:14px;">
+          <a class="small" href="#">Settings</a>
+          <a class="small" href="#">Help</a>
+          <a class="small" href="#">Privacy Policy</a>
+          <a class="small" href="#">Terms of Service</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Sidebar toggle for small screens
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const closeBtn = document.getElementById('sidebarCloseMobile');
+
+    menuToggle.addEventListener('click', () => {
+      const open = sidebar.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      updateSidebarCloseBtn();
+    });
+
+    closeBtn.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      closeBtn.style.display = 'none';
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth <= 750) {
+        if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+          sidebar.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+          closeBtn.style.display = 'none';
+        }
+      }
+    });
+
+    // Show/hide sidebar close button for mobile
+    function updateSidebarCloseBtn() {
+      const sidebar = document.getElementById('sidebar');
+      const closeBtn = document.getElementById('sidebarCloseMobile');
+      if (window.innerWidth <= 750 && sidebar.classList.contains('open')) {
+        closeBtn.style.display = 'flex';
+      } else {
+        closeBtn.style.display = 'none';
+      }
+    }
+    window.addEventListener('resize', updateSidebarCloseBtn);
+
+    // Simple active state switching (for demo only)
+    document.querySelectorAll('.nav a').forEach(a => {
+      a.addEventListener('click', (ev) => {
+        document.querySelectorAll('.nav a').forEach(x => x.classList.remove('active'));
+        ev.currentTarget.classList.add('active');
+      });
+    });
+
+    // --- Admin products functionality (add/list/remove) ---
+    (function () {
+      const ADMIN_PRODUCTS_KEY = 'promixa_products_admin';
+      const FEATURED_KEY = 'promixa_featured'; // separate store for featured product ids
+      const DELETED_KEY = 'promixa_deleted';   // track deletions for base products
+
+      function readJSON(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+      function writeJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+      function getAdminProducts() { return readJSON(ADMIN_PRODUCTS_KEY) || []; }
+      function saveAdminProducts(list) { writeJSON(ADMIN_PRODUCTS_KEY, list); }
+
+      function getFeaturedIds() { return readJSON(FEATURED_KEY) || []; }
+      function saveFeaturedIds(list) { writeJSON(FEATURED_KEY, list); }
+      function isFeatured(id) { return getFeaturedIds().indexOf(id) !== -1; }
+      function toggleFeatured(id) {
+        const arr = getFeaturedIds();
+        const idx = arr.indexOf(id);
+        if (idx === -1) arr.unshift(id);
+        else arr.splice(idx, 1);
+        saveFeaturedIds(arr);
+        // Notify storefront (index) to update featured products immediately
+        try {
+          localStorage.setItem('promixa_featured_last_update', Date.now());
+          window.dispatchEvent(new CustomEvent('promixa:featured-updated', { detail: { ids: arr } }));
+        } catch (e) {}
+      }
+
+      function getDeletedIds() { return readJSON(DELETED_KEY) || []; }
+      function saveDeletedIds(list) { writeJSON(DELETED_KEY, list); }
+      function isDeleted(id) { return getDeletedIds().indexOf(id) !== -1; }
+      function markDeleted(id) {
+        // if admin product, remove it; otherwise add deletion marker for base product
+        if (String(id || '').startsWith('adm_')) {
+          const list = getAdminProducts().filter(x => x.id !== id);
+          saveAdminProducts(list);
+        } else {
+          const arr = getDeletedIds();
+          if (arr.indexOf(id) === -1) { arr.unshift(id); saveDeletedIds(arr); }
+        }
+        // ensure it's not featured any more
+        const f = getFeaturedIds().filter(x => x !== id); saveFeaturedIds(f);
+        // notify storefront / other listeners
+        notifyProductUpdate(id);
+      }
+      function restoreDeleted(id) {
+        const arr = getDeletedIds().filter(x => x !== id);
+        saveDeletedIds(arr);
+        notifyProductUpdate(id);
+      }
+
+      function renderProductsList() {
+        const area = document.getElementById('productsListArea');
+        const basePromise = fetch('products.json').then(r => r.ok ? r.json() : []).catch(() => []);
+        const admin = getAdminProducts();
+        basePromise.then(base => {
+          // merge base and admin (admin may add new ids that don't exist in base)
+          const map = new Map(base.map(p => [p.id, p]));
+          admin.forEach(p => map.set(p.id, p));
+          const items = Array.from(map.values());
+          if (items.length === 0) {
+            area.innerHTML = '<div class="empty">No products found</div>';
+            return;
+          }
+          // include Featured column (managed separately in localStorage)
+          let html = '<table class="table" style="width:100%"><thead><tr><th>Image</th><th>Name</th><th>Price</th><th>Stock</th><th>Category</th><th>Featured</th><th>Actions</th></tr></thead><tbody>';
+          items.forEach(p => {
+            const featuredChecked = isFeatured(p.id) ? 'checked' : '';
+            const deleted = isDeleted(p.id);
+            const rowClass = deleted ? ' style="opacity:.5;text-decoration:line-through"' : '';
+            const actionButtons = deleted
+              ? `<button class="btn ghost restore-item" data-id="${p.id}">Restore</button>`
+              : (String(p.id || '').startsWith('adm_')
+                ? `<button class="btn ghost remove-admin" data-id="${p.id}">Remove</button>`
+                : `<button class="btn ghost delete-base" data-id="${p.id}">Delete</button>`);
+            html += `<tr data-id="${p.id}"${rowClass}>`
+              + `<td style="width:80px"><img src="${p.image || 'images/placeholder.jpg'}" style="height:48px;width:64px;object-fit:cover;border-radius:6px" alt=""></td>`
+              + `<td>${p.name || '—'}</td>`
+              + `<td>${typeof p.price === 'number' ? ('PKR ' + Number(p.price).toFixed(2)) : (p.price || '—')}</td>`
+              + `<td>${p.stock != null ? p.stock : '—'}</td>`
+              + `<td>${p.category || ''}</td>`
+              + `<td style="text-align:center"><input type="checkbox" class="feature-toggle" data-id="${p.id}" ${featuredChecked} ${deleted ? 'disabled' : ''}></td>`
+              + `<td style="white-space:nowrap">${actionButtons}</td>`
+              + `</tr>`;
+          });
+          html += '</tbody></table>';
+          area.innerHTML = html;
+
+          // attach remove handlers (admin-only)
+          area.querySelectorAll('.remove-admin').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.id;
+              if (!confirm('Remove admin product ' + id + '?')) return;
+              markDeleted(id); // will remove adm_ item from admin list
+              renderProductsList();
+              alert('Removed');
+            });
+          });
+          // delete base product (create deletion marker)
+          area.querySelectorAll('.delete-base').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.id;
+              if (!confirm('Delete product ' + id + ' from storefront? (You can restore later)')) return;
+              markDeleted(id);
+              renderProductsList();
+              alert('Deleted (soft) ' + id);
+            });
+          });
+          // restore deleted item
+          area.querySelectorAll('.restore-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.id;
+              restoreDeleted(id);
+              renderProductsList();
+              alert('Restored ' + id);
+            });
+          });
+          // attach feature toggles (works for base & admin items)
+          area.querySelectorAll('.feature-toggle').forEach(chk => {
+            chk.addEventListener('change', (ev) => {
+              const id = ev.currentTarget.dataset.id;
+              toggleFeatured(id);
+              renderProductsList();
+              alert((isFeatured(id) ? 'Marked' : 'Unmarked') + ' featured: ' + id);
+            });
+          });
+        });
+      }
+
+      // add product form handling (supports image upload & link)
+      const form = document.getElementById('addProdForm');
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('p_name').value.trim();
+        const price = parseFloat(document.getElementById('p_price').value) || 0;
+        const stock = parseInt(document.getElementById('p_stock').value) || 0;
+        const fileInput = document.getElementById('p_image_file');
+        const link = document.getElementById('p_link')?.value?.trim() || '';
+        const imageUrl = document.getElementById('p_image').value.trim();
+        const category = document.getElementById('p_category').value.trim() || 'General';
+        const description = document.getElementById('p_description').value.trim() || '';
+        const featured = document.getElementById('p_featured')?.checked;
+        if (!name) { alert('Enter product name'); return; }
+
+        const list = getAdminProducts();
+        const id = 'adm_' + Date.now();
+        const prod = { id, name, price, stock, image: imageUrl || 'images/placeholder.jpg', category, description, link };
+
+        // helper to finalize save (used after optional file-read)
+        function finalizeSave(p) {
+          list.unshift(p);
+          saveAdminProducts(list);
+          // ensure deletion markers are cleared for this id
+          const del = getDeletedIds().filter(x => x !== p.id);
+          saveDeletedIds(del);
+          if (featured) {
+            const f = getFeaturedIds();
+            if (f.indexOf(p.id) === -1) { f.unshift(p.id); saveFeaturedIds(f); }
+          }
+          // notify storefront / other listeners about new product
+          notifyProductUpdate(p.id);
+          renderProductsList();
+          form.reset();
+          alert('Product added to admin store. It will appear on the storefront shortly.');
+        }
+
+        // if a file was provided, read it as data URL and store inline
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            prod.image = evt.target.result;
+            prod.link = link;
+            finalizeSave(prod);
+          };
+          reader.onerror = function () { prod.image = imageUrl || 'images/placeholder.jpg'; prod.link = link; finalizeSave(prod); };
+          reader.readAsDataURL(file);
+          return;
+        }
+
+        // no file: use provided image URL (or placeholder)
+        finalizeSave(prod);
+      });
+
+      document.getElementById('clearProdForm')?.addEventListener('click', () => form.reset());
+
+      document.getElementById('refreshProducts')?.addEventListener('click', renderProductsList);
+
+      // expose small API to allow other tabs to request a refresh (storage events also handled)
+      window.__promixa_admin_refresh = renderProductsList;
+      // initial render
+      renderProductsList();
+
+      // --- Stock Details functionality ---
+      async function renderStockDetails() {
+        const container = document.getElementById('stockDetailsArea');
+        container.innerHTML = `<div class="small muted">Loading…</div>`;
+        // load base products
+        let base = [];
+        try { const r = await fetch('products.json'); if (r.ok) base = await r.json(); } catch (e) { base = []; }
+        const admin = getAdminProducts();
+        // merge: base map then admin overrides by id
+        const map = new Map(base.map(p => [p.id, Object.assign({}, p)]));
+        admin.forEach(a => map.set(a.id, Object.assign({}, a)));
+        const items = Array.from(map.values());
+        if (items.length === 0) {
+          container.innerHTML = '<div class="empty">No products found</div>';
+          return;
+        }
+        // build table with editable stock
+        let html = `<table class="table" style="width:100%"><thead><tr>
+            <th>Image</th><th>Name</th><th>SKU</th><th>Stock</th><th>Change</th><th></th></tr></thead><tbody>`;
+        items.forEach(p => {
+          const stockVal = (p.stock != null) ? p.stock : 0;
+          html += `<tr data-id="${p.id}">
+            <td style="width:70px"><img src="${p.image || 'images/placeholder.jpg'}" style="height:48px;width:64px;object-fit:cover;border-radius:6px" alt=""></td>
+            <td style="min-width:220px">${p.name || '—'}</td>
+            <td style="font-size:12px">${p.id}</td>
+            <td><input class="stock-input" type="number" value="${stockVal}" style="width:90px;padding:6px;border-radius:6px;border:1px solid #e8eef8"></td>
+            <td><input class="stock-delta" type="number" placeholder="+0 / -0" style="width:110px;padding:6px;border-radius:6px;border:1px solid #e8eef8"></td>
+            <td>
+              <button class="btn ghost save-stock" data-id="${p.id}">Save</button>
+              <button class="btn ghost reset-stock" data-id="${p.id}">Reset</button>
+            </td>
+          </tr>`;
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+
+        // attach handlers
+        container.querySelectorAll('.save-stock').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = e.currentTarget.dataset.id;
+            const tr = e.currentTarget.closest('tr');
+            const input = tr.querySelector('.stock-input');
+            const delta = tr.querySelector('.stock-delta');
+            const newStock = parseInt(input.value) || 0;
+            const deltaVal = parseInt(delta.value) || 0;
+            saveStockForId(id, newStock, deltaVal);
+            renderStockDetails();
+            alert('Stock saved for ' + id);
+          });
+        });
+        container.querySelectorAll('.reset-stock').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = e.currentTarget.dataset.id;
+            if (!confirm('Reset overrides for ' + id + '?')) return;
+            resetAdminOverride(id);
+            renderStockDetails();
+            alert('Reset done for ' + id);
+          });
+        });
+      }
+
+      function saveStockForId(id, explicitStock = null, delta = 0) {
+        // explicitStock takes precedence; otherwise apply delta to existing stock
+        // find base product to copy fields if needed
+        let base = [];
+        try { base = JSON.parse(localStorage.getItem('promixa_base_cache') || 'null') || []; } catch (e) { base = []; }
+        // attempt to fetch base from products.json synchronously fallback (we'll try via fetch if missing)
+        // simpler: merge from earlier render: check admin list and otherwise create minimal override
+        const admin = getAdminProducts();
+        const idx = admin.findIndex(x => x.id === id);
+        if (idx >= 0) {
+          // update existing admin override
+          let current = admin[idx];
+          const currentStock = Number(current.stock || 0);
+          const updated = (explicitStock !== null) ? explicitStock : (currentStock + delta);
+          current.stock = updated;
+          admin[idx] = current;
+          saveAdminProducts(admin);
+          notifyProductUpdate(id);
+          return;
+        }
+        // create new admin override (try to populate from products.json)
+        // fetch synchronously not possible; try reading cached base in localStorage, else create minimal
+        let baseList = [];
+        try { baseList = JSON.parse(localStorage.getItem('promixa_products_cache') || 'null') || []; } catch (e) { baseList = []; }
+        let baseItem = baseList.find(x => x.id === id);
+        if (!baseItem) {
+          // attempt fetch products.json quickly (async) – but here create minimal override and save, render will refresh later
+          baseItem = { id, name: id, price: 0, image: 'images/placeholder.jpg', category: '', description: '', stock: 0 };
+        }
+        const newStock = (explicitStock !== null) ? explicitStock : ((baseItem.stock || 0) + delta);
+        const override = Object.assign({}, baseItem, { stock: newStock });
+        // ensure admin list includes this override (same id)
+        const list = getAdminProducts();
+        list.unshift(override);
+        saveAdminProducts(list);
+        notifyProductUpdate(id);
+      }
+
+      function resetAdminOverride(id) {
+        const list = getAdminProducts().filter(x => x.id !== id);
+        saveAdminProducts(list);
+      }
+
+      // wire refresh and saveAll buttons
+      document.getElementById('refreshStockDetails')?.addEventListener('click', renderStockDetails);
+      document.getElementById('saveAllStock')?.addEventListener('click', () => {
+        const rows = Array.from(document.querySelectorAll('#stockDetailsArea tbody tr'));
+        if (rows.length === 0) return;
+        rows.forEach(tr => {
+          const id = tr.dataset.id;
+          const input = tr.querySelector('.stock-input');
+          const delta = tr.querySelector('.stock-delta');
+          const newStock = parseInt(input.value) || 0;
+          const deltaVal = parseInt(delta.value) || 0;
+          saveStockForId(id, newStock, deltaVal);
+        });
+        renderStockDetails();
+        alert('All changes saved');
+      });
+
+      // integrate stock panel toggle into nav handler (same handler used earlier for products)
+      document.querySelectorAll('.nav a[data-view]').forEach(a => {
+        a.addEventListener('click', (ev) => {
+          const view = ev.currentTarget.dataset.view;
+          const dashboardMetrics = document.querySelector('.grid.metrics');
+          const productsPanel = document.getElementById('adminProductsPanel');
+          const stockPanel = document.getElementById('stockDetailsPanel');
+          const customersPanel = document.getElementById('customersPanel');
+          if (view === 'stockdetails') {
+            if (dashboardMetrics) dashboardMetrics.style.display = 'none';
+            if (productsPanel) productsPanel.style.display = 'none';
+            if (stockPanel) { stockPanel.style.display = ''; renderStockDetails(); }
+          } else {
+            if (stockPanel) stockPanel.style.display = 'none';
+          }
+        });
+      });
+
+      // ensure products panel hidden on load (already present) and stock panel hidden
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('adminProductsPanel').style.display = 'none';
+        document.getElementById('stockDetailsPanel').style.display = 'none';
+      });
+
+    })();
+
+    /* ---------- Customers management (localStorage CRUD) ---------- */
+    (function () {
+      const KEY = 'promixa_customers';
+      function readJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+      function writeJSON(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+      function getCustomers() { return readJSON(KEY) || []; }
+      function saveCustomers(list) { writeJSON(KEY, list); }
+
+      // Render customers table
+      function renderCustomers() {
+        const area = document.getElementById('customersArea');
+        const list = getCustomers();
+        if (!list.length) {
+          area.innerHTML = '<div class="empty">No customers yet</div>';
+          return;
+        }
+        let html = '<div class="table-wrapper"><table class="table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead><tbody>';
+        list.forEach(c => {
+          html += `<tr data-id="${c.id}"><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.email)}</td><td>${escapeHtml(c.phone || '')}</td>
+            <td>
+              <button class="btn ghost edit-cust" data-id="${c.id}">Edit</button>
+              <button class="btn ghost delete-cust" data-id="${c.id}">Delete</button>
+            </td></tr>`;
+        });
+        html += '</tbody></table></div>';
+        area.innerHTML = html;
+
+        // attach handlers
+        area.querySelectorAll('.edit-cust').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.id;
+            editCustomer(id);
+          });
+        });
+        area.querySelectorAll('.delete-cust').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.id;
+            if (!confirm('Delete this customer?')) return;
+            const updated = getCustomers().filter(x => x.id !== id);
+            saveCustomers(updated);
+            renderCustomers();
+          });
+        });
+      }
+
+      // simple sanitizer for display
+      function escapeHtml(s) { if (!s) return ''; return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+
+      // add customer form
+      const addForm = document.getElementById('addCustomerForm');
+      addForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('c_name').value.trim();
+        const email = document.getElementById('c_email').value.trim();
+        const phone = document.getElementById('c_phone').value.trim();
+        if (!name || !email) { alert('Please provide name and email'); return; }
+        const list = getCustomers();
+        const id = 'cust_' + Date.now();
+        list.unshift({ id, name, email, phone, created: new Date().toISOString() });
+        saveCustomers(list);
+        addForm.reset();
+        renderCustomers();
+        alert('Customer added');
+      });
+      document.getElementById('clearCustomerForm')?.addEventListener('click', () => addForm.reset());
+
+      // edit using prompt dialogs (simple UI)
+      function editCustomer(id) {
+        const list = getCustomers();
+        const idx = list.findIndex(x => x.id === id);
+        if (idx === -1) return alert('Customer not found');
+        const cust = list[idx];
+        const name = prompt('Name', cust.name) || cust.name;
+        const email = prompt('Email', cust.email) || cust.email;
+        const phone = prompt('Phone', cust.phone || '') || (cust.phone || '');
+        if (!name || !email) return alert('Name and email are required');
+        list[idx] = Object.assign({}, cust, { name, email, phone });
+        saveCustomers(list);
+        renderCustomers();
+      }
+
+      // export CSV
+      function exportCustomersCSV() {
+        const list = getCustomers();
+        if (!list.length) { alert('No customers to export'); return; }
+        const rows = [['id', 'name', 'email', 'phone', 'created']];
+        list.forEach(c => rows.push([c.id, c.name, c.email, c.phone || '', c.created || '']));
+        const csv = rows.map(r => r.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'promixa_customers.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      // show/hide customers panel when nav clicked
+      document.querySelectorAll('.nav a[data-view]').forEach(a => {
+        a.addEventListener('click', (ev) => {
+          const view = ev.currentTarget.dataset.view;
+          const dashboardMetrics = document.querySelector('.grid.metrics');
+          const productsPanel = document.getElementById('adminProductsPanel');
+          const stockPanel = document.getElementById('stockDetailsPanel');
+          const customersPanel = document.getElementById('customersPanel');
+          if (view === 'customers') {
+            if (dashboardMetrics) dashboardMetrics.style.display = 'none';
+            if (productsPanel) productsPanel.style.display = 'none';
+            if (stockPanel) stockPanel.style.display = 'none';
+            if (customersPanel) { customersPanel.style.display = ''; renderCustomers(); }
+          } else {
+            if (customersPanel) customersPanel.style.display = 'none';
+          }
+        });
+      });
+
+      // refresh/export actions
+      document.getElementById('refreshCustomersBtn')?.addEventListener('click', renderCustomers);
+      document.getElementById('exportCustomersBtn')?.addEventListener('click', exportCustomersCSV);
+
+      // ensure hidden on load
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('customersPanel').style.display = 'none';
+      });
+    })();
+
+    /* ---------- Orders management + inline order detail & status ---------- */
+    (function () {
+      const ORDERS_KEY = 'promixa_orders';
+      const CUST_KEY = 'promixa_customers';
+
+      function readJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+      function writeJSON(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+      function getOrders() { return readJSON(ORDERS_KEY) || []; }
+      function saveOrders(list) { writeJSON(ORDERS_KEY, list); }
+      function getCustomers() { return readJSON(CUST_KEY) || []; }
+
+      // Render orders list (left column) and wire row clicks to show detail pane
+      function renderOrders() {
+        const area = document.getElementById('ordersListArea');
+        const orders = getOrders();
+        const customers = getCustomers().reduce((m, c) => (m[c.id] = c, m), {});
+        if (!orders.length) {
+          area.innerHTML = '<div class="empty">No orders yet</div>';
+          document.getElementById('orderDetailPane').innerHTML = '<div class="small muted">Select an order to view full details and update status.</div>';
+          return;
+        }
+        let html = '<div class="table-wrapper"><table class="table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>';
+        orders.slice().reverse().forEach(o => { // show latest first
+          const cust = o.customerId ? (customers[o.customerId] || null) : null;
+          const custLabel = cust ? escapeHtml(cust.name) : (o.customerName ? escapeHtml(o.customerName) : '<small class="muted">Guest</small>');
+          html += `<tr class="order-row" data-id="${o.id}">
+            <td style="font-size:12px">${o.id}</td>
+            <td>${new Date(o.date || o.created || Date.now()).toLocaleString()}</td>
+            <td>${custLabel}</td>
+            <td>PKR ${Number(o.total || 0).toFixed(2)}</td>
+            <td><strong>${escapeHtml(o.status || 'Pending')}</strong></td>
+            <td><button class="btn ghost view-order" data-id="${o.id}">Open</button></td>
+          </tr>`;
+        });
+        html += '</tbody></table></div>';
+        area.innerHTML = html;
+
+        // attach handlers to open in detail pane
+        area.querySelectorAll('.view-order').forEach(b => {
+          b.addEventListener('click', (ev) => {
+            const id = ev.currentTarget.dataset.id;
+            showOrderInPane(id);
+            // highlight selected row
+            area.querySelectorAll('.order-row').forEach(r => r.classList.toggle('active', r.dataset.id === id));
+          });
+        });
+      }
+
+      // Show order in right-hand pane with full details + status history + controls
+      function showOrderInPane(orderId) {
+        const orders = getOrders();
+        const order = orders.find(o => o.id === orderId);
+        if (!order) return alert('Order not found');
+        const customers = getCustomers().reduce((m, c) => (m[c.id] = c, m), {});
+        const cust = order.customerId ? customers[order.customerId] : null;
+        const pane = document.getElementById('orderDetailPane');
+        const items = Array.isArray(order.items) ? order.items : [];
+
+        // ensure statusHistory exists
+        order.statusHistory = order.statusHistory || [];
+        // if no history, seed from current status
+        if (!order.statusHistory.length && order.status) {
+          order.statusHistory.push({ status: order.status, at: order.updatedAt || order.date || new Date().toISOString() });
+        }
+
+        let html = `<div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+            <div>
+              <div style="font-weight:800">Order ${order.id}</div>
+              <div class="small muted">${new Date(order.date || order.created || Date.now()).toLocaleString()}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700">Total</div>
+              <div style="font-size:18px">PKR ${Number(order.total || 0).toFixed(2)}</div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid #eef6fb;padding-top:8px">
+            <div style="font-weight:700">Customer</div>
+            <div>${cust ? escapeHtml(cust.name) : escapeHtml(order.customerName || 'Guest')}</div>
+            <div class="small muted">${cust ? escapeHtml(cust.email || '') : escapeHtml(order.customerEmail || '')}</div>
+            <div class="small muted">Phone: ${escapeHtml(cust ? (cust.phone || '') : (order.customerPhone || ''))}</div>
+          </div>
+
+          <div style="border-top:1px solid #eef6fb;padding-top:8px">
+            <div style="font-weight:700">Items</div>
+            <div class="small muted">${items.length} line(s)</div>
+            <table class="table" style="width:100%;margin-top:8px"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Line</th></tr></thead><tbody>`;
+        items.forEach(it => {
+          const line = (Number(it.qty || 0) * Number(it.price || 0)) || 0;
+          html += `<tr><td>${escapeHtml(it.name || it.id || '')}</td><td>${it.qty || 0}</td><td>PKR ${Number(it.price || 0).toFixed(2)}</td><td>PKR ${line.toFixed(2)}</td></tr>`;
+        });
+        html += `</tbody></table></div>`;
+
+        // status history + controls
+        html += `<div style="border-top:1px solid #eef6fb;padding-top:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:700">Status</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn ghost status-btn" data-status="Processing">Processing</button>
+              <button class="btn ghost status-btn" data-status="Shipped">Shipped</button>
+              <button class="btn ghost status-btn" data-status="Delivered">Delivered</button>
+              <button class="btn ghost status-btn" data-status="Cancelled">Cancel</button>
+            </div>
+          </div>
+          <div id="statusHistory" style="margin-top:10px">`;
+        html += renderStatusHtml(order.statusHistory);
+        html += `</div></div>`;
+
+        // actions
+        html += `<div style="display:flex;justify-content:space-between;gap:8px;padding-top:8px">
+          <button id="paneDeleteOrder" class="btn ghost">Delete Order</button>
+          <div style="display:flex;gap:8px">
+            <button id="paneCreateCustomer" class="btn ghost" style="${order.customerId ? 'display:none' : ''}">${order.customerEmail ? 'Create Customer' : 'Create Customer (manual)'}</button>
+            <button id="paneClose" class="btn ghost">Close</button>
+          </div>
+        </div>`;
+
+        html += `</div>`;
+        pane.innerHTML = html;
+
+        // wire status buttons
+        pane.querySelectorAll('.status-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            const status = b.dataset.status;
+            addOrderStatus(order.id, status, `Updated by admin (${status})`);
+            renderOrders();
+            showOrderInPane(order.id);
+          });
+        });
+
+        // delete handler
+        document.getElementById('paneDeleteOrder')?.addEventListener('click', () => {
+          if (!confirm('Delete this order?')) return;
+          const list = getOrders().filter(o => o.id !== order.id);
+          saveOrders(list);
+          renderOrders();
+          pane.innerHTML = '<div class="small muted">Order deleted. Select another order.</div>';
+        });
+
+        // create customer from order (if guest)
+        document.getElementById('paneCreateCustomer')?.addEventListener('click', () => {
+          const customers = getCustomers();
+          const newId = 'cust_' + Date.now();
+          const newCust = {
+            id: newId,
+            name: order.customerName || (order.customerEmail || '').split('@')[0],
+            email: order.customerEmail || '',
+            phone: order.customerPhone || '',
+            created: new Date().toISOString()
+          };
+          customers.unshift(newCust);
+          writeJSON(CUST_KEY, customers);
+          // attach to order
+          const allOrders = getOrders();
+          const idx = allOrders.findIndex(o => o.id === order.id);
+          if (idx >= 0) { allOrders[idx].customerId = newId; saveOrders(allOrders); }
+          renderOrders();
+          showOrderInPane(order.id);
+          alert('Customer created and linked');
+        });
+
+        // close pane (simply clear highlight)
+        document.getElementById('paneClose')?.addEventListener('click', () => {
+          document.getElementById('ordersListArea').querySelectorAll('.order-row').forEach(r => r.classList.remove('active'));
+          pane.innerHTML = '<div class="small muted">Select an order to view full details and update status.</div>';
+        });
+      }
+
+      function renderStatusHtml(history) {
+        if (!Array.isArray(history) || history.length === 0) return '<div class="small muted">No status history</div>';
+        return `<ul style="padding-left:16px;margin:0">` + history.map(h => {
+          return `<li style="margin-bottom:6px"><strong>${escapeHtml(h.status)}</strong> <span class="small muted"> — ${new Date(h.at).toLocaleString()}</span>${h.note ? ('<div class="small">' + escapeHtml(h.note) + '</div>') : ''}</li>`;
+        }).join('') + `</ul>`;
+      }
+
+      function addOrderStatus(orderId, status, note) {
+        const orders = getOrders();
+        const idx = orders.findIndex(o => o.id === orderId);
+        if (idx === -1) return;
+        orders[idx].status = status;
+        orders[idx].updatedAt = new Date().toISOString();
+        orders[idx].statusHistory = orders[idx].statusHistory || [];
+        orders[idx].statusHistory.push({ status, at: orders[idx].updatedAt, note: note || '' });
+        saveOrders(orders);
+      }
+
+      // keep old modal code intact (optional) but prefer inline pane for detail viewing
+      // wire refresh / clear buttons
+      document.getElementById('refreshOrdersBtn')?.addEventListener('click', renderOrders);
+      document.getElementById('clearOrdersBtn')?.addEventListener('click', () => {
+        if (!confirm('Clear all orders?')) return;
+        saveOrders([]);
+        renderOrders();
+        document.getElementById('orderDetailPane').innerHTML = '<div class="small muted">Select an order to view full details and update status.</div>';
+      });
+
+      // show/hide orders panel when nav clicked (integrated with other panels)
+      document.querySelectorAll('.nav a[data-view]').forEach(a => {
+        a.addEventListener('click', (ev) => {
+          const view = ev.currentTarget.dataset.view;
+          const dashboardMetrics = document.querySelector('.grid.metrics');
+          const productsPanel = document.getElementById('adminProductsPanel');
+          const stockPanel = document.getElementById('stockDetailsPanel');
+          const customersPanel = document.getElementById('customersPanel');
+          const ordersPanel = document.getElementById('ordersPanel');
+
+          // hide/show dashboard metrics
+          if (dashboardMetrics) dashboardMetrics.style.display = (view === 'dashboard' ? '' : 'none');
+          // products panel
+          if (productsPanel) productsPanel.style.display = (view === 'products' ? '' : 'none');
+          // stock panel
+          if (stockPanel) stockPanel.style.display = (view === 'stockdetails' ? '' : 'none');
+          // customers panel
+          if (customersPanel) customersPanel.style.display = (view === 'customers' ? '' : 'none');
+          // orders panel — render when opened
+          if (ordersPanel) {
+            if (view === 'orders') {
+              ordersPanel.style.display = '';
+              try { renderOrders(); } catch (e) { /* defensive: renderOrders may be defined later or fail silently */ }
+            } else {
+              ordersPanel.style.display = 'none';
+            }
+          }
+        });
+      });
+
+      // ensure orders list initially rendered if orders panel is visible by default
+      try { if (document.getElementById('ordersPanel') && document.getElementById('ordersPanel').style.display !== 'none') renderOrders(); } catch (e) { /* ignore */ }
+    })();
+
+    // Add near other helper functions (inside the same IIFE that contains product functions)
+    function notifyProductUpdate(id){
+	// lightweight notification: update a timestamp key so other tabs get a storage event
+	try{
+		localStorage.setItem('promixa_last_update', JSON.stringify({ id: id || null, t: Date.now() }));
+	}catch(e){}
+	// also dispatch a custom event so the same page (and any listeners) update immediately
+	try{ window.dispatchEvent(new CustomEvent('promixa:product-update', { detail: { id } })); }catch(e){}
+    }
+
+    /* ---------- Banners management (localStorage CRUD) ---------- */
+    (function () {
+      const KEY = 'promixa_banners_admin';
+
+      function readStored(){ try{ return JSON.parse(localStorage.getItem(KEY) || '[]'); }catch(e){ return []; } }
+      function writeStored(list){ localStorage.setItem(KEY, JSON.stringify(list)); }
+      function uid(){ return 'bn_' + Date.now() + '_' + Math.floor(Math.random()*1000); }
+
+      const listArea = document.getElementById('bannersListArea');
+      const addBtn = document.getElementById('addBannerBtn');
+      const saveBtn = document.getElementById('saveBannersBtn');
+
+      function createItemNode(item, index, total){
+        const wrapper = document.createElement('div');
+        wrapper.className = 'banner-item';
+        wrapper.style = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;border-radius:8px;padding:10px;border:1px solid rgba(11,120,209,0.04);background:linear-gradient(180deg,#fff,#fbfdff);';
+
+        // preview
+        const preview = document.createElement('div');
+        preview.style = 'width:140px;height:84px;flex:0 0 140px;border-radius:6px;overflow:hidden;background:#f4f6fb;display:flex;align-items:center;justify-content:center';
+        if(item.type === 'video'){
+          const v = document.createElement('video');
+          v.src = item.url || '';
+          v.controls = true;
+          v.style.height = '100%'; v.style.width = '100%'; v.style.objectFit='cover';
+          preview.appendChild(v);
+        } else {
+          const img = document.createElement('img');
+          img.src = item.url || 'images/placeholder.jpg';
+          img.alt = item.caption || '';
+          img.style = 'width:100%;height:100%;object-fit:cover;display:block';
+          preview.appendChild(img);
+        }
+        wrapper.appendChild(preview);
+
+        // fields
+        const fields = document.createElement('div');
+        fields.style = 'flex:1;display:flex;flex-direction:column;gap:8px';
+
+        // type selector and caption row
+        const topRow = document.createElement('div');
+        topRow.style = 'display:flex;gap:8px;align-items:center';
+        const typeSelect = document.createElement('select');
+        typeSelect.innerHTML = '<option value="image">Image</option><option value="video">Video</option>';
+        typeSelect.value = item.type || 'image';
+        typeSelect.style = 'padding:6px;border-radius:6px;border:1px solid #e6eef8';
+    topRow.appendChild(typeSelect);
+
+    const caption = document.createElement('input');
+    caption.type = 'text';
+    caption.placeholder = 'Caption (optional)';
+    caption.value = item.caption || '';
+    caption.style = 'flex:1;padding:8px;border-radius:6px;border:1px solid #e6eef8';
+    topRow.appendChild(caption);
+
+    fields.appendChild(topRow);
+
+    // URL input and file input
+    const urlRow = document.createElement('div');
+    urlRow.style = 'display:flex;gap:8px;align-items:center';
+    const urlInput = document.createElement('input');
+    urlInput.type = 'text';
+    urlInput.placeholder = 'Enter remote URL (or use file upload)';
+    urlInput.value = item.url || '';
+    urlInput.style = 'flex:1;padding:8px;border-radius:6px;border:1px solid #e6eef8';
+    urlRow.appendChild(urlInput);
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = item.type === 'video' ? 'video/*' : 'image/*';
+    fileInput.style = 'padding:6px';
+    urlRow.appendChild(fileInput);
+
+    fields.appendChild(urlRow);
+
+    // controls: move up/down/remove
+    const controls = document.createElement('div');
+    controls.style = 'display:flex;gap:8px;align-items:center';
+    const up = document.createElement('button'); up.type='button'; up.className='btn ghost'; up.textContent='↑';
+    const down = document.createElement('button'); down.type='button'; down.className='btn ghost'; down.textContent='↓';
+    const remove = document.createElement('button'); remove.type='button'; remove.className='btn ghost'; remove.textContent='Remove';
+    controls.appendChild(up); controls.appendChild(down); controls.appendChild(remove);
+    fields.appendChild(controls);
+
+    wrapper.appendChild(fields);
+
+    // wire interactions
+    typeSelect.addEventListener('change', () => {
+      // adjust file accept
+      fileInput.accept = typeSelect.value === 'video' ? 'video/*' : 'image/*';
+      // update preview to blank until url/file provided
+      preview.innerHTML = '';
+      const hint = document.createElement('div'); hint.className='small muted'; hint.textContent = 'Update URL or upload file to preview';
+      preview.appendChild(hint);
+    });
+
+    urlInput.addEventListener('input', () => {
+      // update preview (if remote resource)
+      const val = urlInput.value.trim();
+      if(!val) return;
+      if(typeSelect.value === 'video'){
+        preview.innerHTML = '';
+        const v = document.createElement('video'); v.src = val; v.controls=true; v.style.width='100%'; v.style.height='100%'; v.style.objectFit='cover';
+        preview.appendChild(v);
+      } else {
+        preview.innerHTML = '';
+        const img = document.createElement('img'); img.src = val; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover';
+        preview.appendChild(img);
+      }
+    });
+
+    fileInput.addEventListener('change', (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if(!f) return;
+      const reader = new FileReader();
+      reader.onload = function(e){
+        urlInput.value = e.target.result; // store dataURL in the URL field
+        // preview
+        preview.innerHTML = '';
+        if(typeSelect.value === 'video'){
+          const v = document.createElement('video'); v.src = e.target.result; v.controls=true; v.style.width='100%'; v.style.height='100%'; v.style.objectFit='cover';
+          preview.appendChild(v);
+        } else {
+          const img = document.createElement('img'); img.src = e.target.result; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover';
+          preview.appendChild(img);
+        }
+      };
+      reader.readAsDataURL(f);
+    });
+
+    up.addEventListener('click', () => { moveItem(index, index - 1); });
+    down.addEventListener('click', () => { moveItem(index, index + 1); });
+    remove.addEventListener('click', () => { removeItem(index); });
+
+    // expose a way to read back fields later
+    wrapper._getData = function(){
+      return {
+        id: item.id || uid(),
+        type: typeSelect.value,
+        url: urlInput.value.trim(),
+        caption: caption.value.trim()
+      };
+    };
+
+    return wrapper;
+  }
+
+  function renderBanners(){
+    const items = readStored();
+    listArea.innerHTML = '';
+    if(!items || items.length === 0){
+      listArea.innerHTML = '<div class="small muted">No banners configured. Click "Add Slide" to create one.</div>';
+      return;
+    }
+    const nodes = [];
+    items.forEach((it, idx) => {
+      const node = createItemNode(it, idx, items.length);
+      listArea.appendChild(node);
+      nodes.push(node);
+    });
+
+    // because up/down/remove rely on indexes, we implement helpers dependent on current DOM
+    window.__promixa_banners_nodes = nodes;
+  }
+
+  function moveItem(from, to){
+    const items = readStored();
+    if(to < 0 || to >= items.length) return;
+    const moved = items.splice(from,1)[0];
+    items.splice(to,0,moved);
+    writeStored(items);
+    renderBanners();
+  }
+
+  function removeItem(index){
+    const items = readStored();
+    items.splice(index,1);
+    writeStored(items);
+    renderBanners();
+  }
+
+  function addNewSlide(){
+    const items = readStored();
+    items.push({ id: uid(), type: 'image', url: '', caption: '' });
+    writeStored(items);
+    renderBanners();
+    // scroll to bottom to reveal new item
+    setTimeout(()=> { listArea.scrollTop = listArea.scrollHeight; }, 80);
+  }
+
+  function saveAllFromUI(){
+    // read DOM nodes (each node has _getData)
+    const nodes = window.__promixa_banners_nodes || [];
+    const out = nodes.map(n => n._getData()).filter(Boolean);
+    // filter out incomplete entries (no URL)
+    const cleaned = out.filter(i => i.url && i.url.length > 0);
+    writeStored(cleaned);
+    // notify other pages
+    try{ localStorage.setItem('promixa_banners_last_save', Date.now()); }catch(e){}
+    try{ window.dispatchEvent(new CustomEvent('promixa:banners-updated',{detail:{banners: cleaned}})); }catch(e){}
+    alert('Banners saved');
+    renderBanners();
+  }
+
+  // initial wiring
+  addBtn?.addEventListener('click', addNewSlide);
+  saveBtn?.addEventListener('click', saveAllFromUI);
+
+  // toggle banners panel via nav click (ensure this matches other panel toggles)
+  document.querySelectorAll('.nav a[data-view]').forEach(a=>{
+    a.addEventListener('click', (ev)=>{
+      const view = ev.currentTarget.dataset.view;
+      const bannersPanel = document.getElementById('bannersPanel');
+      const dashboardMetrics = document.querySelector('.grid.metrics');
+      const productsPanel = document.getElementById('adminProductsPanel');
+      const stockPanel = document.getElementById('stockDetailsPanel');
+      const customersPanel = document.getElementById('customersPanel');
+      const ordersPanel = document.getElementById('ordersPanel');
+      // hide other panels like other handlers do
+      if(view === 'banners'){
+        if(dashboardMetrics) dashboardMetrics.style.display = 'none';
+        if(productsPanel) productsPanel.style.display = 'none';
+        if(stockPanel) stockPanel.style.display = 'none';
+        if(customersPanel) customersPanel.style.display = 'none';
+        if(ordersPanel) ordersPanel.style.display = 'none';
+        if(bannersPanel){ bannersPanel.style.display = ''; renderBanners(); }
+      } else {
+        if(bannersPanel) bannersPanel.style.display = 'none';
+      }
+    });
+  });
+
+  // re-render when storage changes (in other tab)
+  window.addEventListener('storage', (ev)=>{
+    if(ev.key === KEY || ev.key === 'promixa_banners_last_save') renderBanners();
+  });
+
+  // initial render on load if panel visible
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const bannersPanel = document.getElementById('bannersPanel');
+    if(bannersPanel && bannersPanel.style.display !== 'none') renderBanners();
+    // ensure list nodes kept up-to-date if stored value exists
+    renderBanners();
+  });
+
+})();
+
+  // --- Dashboard recent orders/customers rendering ---
+  function renderDashboardRecent() {
+    // Recent Orders
+    const orders = (function() {
+      try { return JSON.parse(localStorage.getItem('promixa_orders') || '[]'); } catch(e) { return []; }
+    })();
+    const customers = (function() {
+      try { return JSON.parse(localStorage.getItem('promixa_customers') || '[]'); } catch(e) { return []; }
+    })();
+
+    const recentOrdersArea = document.getElementById('recentOrdersArea');
+    if (orders.length === 0) {
+      recentOrdersArea.innerHTML = '<div class="empty">No recent orders</div>';
+    } else {
+      let html = '<div class="table-wrapper"><table class="table" style="font-size:13px"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>';
+      orders.slice(-5).reverse().forEach(o => {
+        html += `<tr>
+          <td>${o.id}</td>
+          <td>${new Date(o.date || o.created || Date.now()).toLocaleDateString()}</td>
+          <td>${o.customerName || 'Guest'}</td>
+          <td>PKR ${Number(o.total || 0).toFixed(2)}</td>
+          <td>${o.status || 'Pending'}</td>
+          <td><button class="btn ghost btnViewOrder" data-id="${o.id}" style="padding:2px 8px;font-size:12px;">View Order</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table></div>';
+      recentOrdersArea.innerHTML = html;
+      // Attach view order buttons
+      recentOrdersArea.querySelectorAll('.btnViewOrder').forEach(btn => {
+        btn.onclick = function() {
+          // Show orders panel and open order detail
+          document.querySelectorAll('.nav a[data-view]').forEach(a => {
+            if (a.dataset.view === 'orders') a.click();
+          });
+          setTimeout(() => {
+            if (window.renderOrders) window.renderOrders();
+            // Simulate click on order row
+            const orderRowBtn = document.querySelector(`#ordersListArea .view-order[data-id="${btn.dataset.id}"]`);
+            if (orderRowBtn) orderRowBtn.click();
+          }, 100);
+        };
+      });
+    }
+
+    // Recent Customers
+    const recentCustomersArea = document.getElementById('recentCustomersArea');
+    if (customers.length === 0) {
+      recentCustomersArea.innerHTML = '<div class="empty">No customers yet</div>';
+    } else {
+      let html = '<div class="table-wrapper"><table class="table" style="font-size:13px"><thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody>';
+      customers.slice(0,5).forEach(c => {
+        html += `<tr>
+          <td>${c.name}</td>
+          <td>${c.email}</td>
+          <td>${c.phone || ''}</td>
+        </tr>`;
+      });
+      html += '</tbody></table></div>';
+      recentCustomersArea.innerHTML = html;
+    }
+  }
+
+  // Dashboard "View All" buttons
+  document.getElementById('viewAllOrdersBtn').onclick = function(e) {
+    e.preventDefault();
+    document.querySelectorAll('.nav a[data-view]').forEach(a => {
+      if (a.dataset.view === 'orders') a.click();
+    });
+    setTimeout(() => { if (window.renderOrders) window.renderOrders(); }, 100);
+  };
+  document.getElementById('viewAllCustomersBtn').onclick = function(e) {
+    e.preventDefault();
+    document.querySelectorAll('.nav a[data-view]').forEach(a => {
+      if (a.dataset.view === 'customers') a.click();
+    });
+    setTimeout(() => { if (window.renderCustomers) window.renderCustomers(); }, 100);
+  };
+
+  // Initial dashboard render
+  function showDashboard() {
+    document.querySelector('.grid.metrics').style.display = '';
+    document.getElementById('adminProductsPanel').style.display = 'none';
+    document.getElementById('stockDetailsPanel').style.display = 'none';
+    document.getElementById('customersPanel').style.display = 'none';
+    document.getElementById('ordersPanel').style.display = 'none';
+    document.getElementById('bannersPanel').style.display = 'none';
+    renderDashboardRecent();
+  }
+
+  // Nav click: dashboard
+  document.querySelectorAll('.nav a').forEach(a => {
+    a.addEventListener('click', function(ev) {
+      if (a.classList.contains('active') && a.textContent.includes('Dashboard')) {
+        showDashboard();
+      }
+      // ...existing nav logic...
+    });
+  });
+
+  // On load, show dashboard
+  document.addEventListener('DOMContentLoaded', showDashboard);
+
+  // Refresh dashboard when orders/customers change
+  window.addEventListener('storage', function(ev) {
+    if (ev.key === 'promixa_orders' || ev.key === 'promixa_customers') {
+      renderDashboardRecent();
+    }
+    // ...existing code...
+  });
+
+  // ...existing code...
+  </script>
+</body>
+
+</html>

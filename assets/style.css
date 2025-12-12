@@ -1,0 +1,1745 @@
+:root{
+  --bg:#f6fbff;
+  --card:#ffffff;
+  --primary:#A020F0; /* requested purple */
+  --primary-600:#7b00d6;
+  --muted:#596074;
+  --accent: rgba(160,32,240,0.08);
+  --shadow: 0 6px 18px rgba(160,32,240,0.08);
+  --shadow-soft: 0 10px 30px rgba(160,32,240,0.06);
+  --radius:12px;
+  --max-width:1100px;
+  --header-height: 88px; /* slightly taller header for Modern Soft */
+  --logo-size:56px;
+  --space-xs:6px;
+  --space-sm:12px;
+  --space-md:18px;
+  --space-lg:28px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --font-display: 'Montserrat', 'Orbitron', sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Modern Soft theme overrides & utilities */
+:root{
+  --transition-fast: 150ms cubic-bezier(.2,.9,.3,1);
+  --transition-medium: 260ms cubic-bezier(.2,.85,.25,1);
+}
+
+/* subtle reset / improved defaults */
+html{ -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+body{ font-family:var(--font-sans); color: #0b2940; }
+
+/* Centered container used in header to create a card-like centered nav */
+.container.nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between; /* brand / search / nav */
+  height:100%;
+  width:100%;
+  max-width:var(--max-width);
+  margin:0 auto;
+  padding:0 20px;
+  box-sizing:border-box;
+}
+
+/* Make header visually lighter and more modern */
+.navbar{
+  background: transparent; /* let container.nav provide the card */
+  border-bottom: 0; /* remove thin line to feel lighter */
+  box-shadow: none;
+}
+.navbar .container.nav{
+  background: rgba(255,255,255,0.96);
+  border-radius: calc(var(--radius) + 2px);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(160,32,240,0.06);
+  height: calc(var(--header-height) - 12px);
+}
+
+/* Brand */
+.brand h1{ font-family: var(--font-display); font-size:20px; letter-spacing: -0.02em; color:var(--primary-600); }
+
+/* Nav tweaks: smaller gap and tactile buttons */
+.nav{ gap:12px; }
+.nav-links a{ padding:8px 14px; font-size:14px; }
+
+/* Hero modern polish */
+.hero-banner{
+  /* Use a balanced height that adapts to viewport but stays proportional */
+  height: clamp(360px, 48vh, 640px);
+  min-height: 220px;
+  max-height: 600px;
+  overflow: hidden;
+}
+
+.hero-banner::after{
+  /* gentle vignette to keep hero-text legible on images */
+  content: '';
+  position:absolute; inset:0; pointer-events:none;
+  background: linear-gradient(180deg, rgba(3,18,30,0.18) 0%, rgba(3,18,30,0.06) 36%, rgba(255,255,255,0) 100%);
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+
+.slides .slide img{
+  transition: transform 800ms ease, filter 800ms ease;
+  will-change: transform, filter;
+}
+.slide[data-active="true"] img{ transform: scale(1.02); filter: saturate(1.05) contrast(1.02); }
+
+/* keep the content wrapper overlapping the banner but ensure consistent spacing */
+.content-wrapper{ margin-top: -56px; }
+
+.hero-text{
+  padding: clamp(18px, 3.2vw, 36px);
+  border-radius: 14px;
+  box-shadow: 0 24px 56px rgba(160,32,240,0.08);
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,250,0.98));
+  max-width: 760px;
+  animation: hero-entrance .85s var(--transition-fast) both;
+}
+.hero-text h2{
+  font-size: clamp(20px, 3.6vw, 34px);
+  color:#042238;
+  margin-bottom: 8px;
+}
+.hero-text p{ color: rgba(4,34,56,0.78); font-size: clamp(13px, 1.6vw, 16px); }
+.hero-ctas .btn{ border-radius:999px; padding:10px 16px; font-weight:700; }
+.hero-ctas .btn.secondary{ background:transparent; border:1px solid rgba(11,120,209,0.08); color:var(--primary); }
+
+/* subtle floating animation for hero text to add life */
+@keyframes hero-entrance{
+  from{ opacity:0; transform: translateY(12px) scale(0.996); }
+  to{ opacity:1; transform: translateY(0) scale(1); }
+}
+
+/* Make slides nav/dots slightly larger and more visible */
+.slide-nav{ width:52px; height:52px; }
+.dot{ width:14px; height:14px; }
+
+/* Mobile: stack hero text inside banner for smaller viewports */
+@media (max-width:900px){
+  .content-wrapper{ margin-top: -36px; padding: 0 12px; }
+  .hero-text{ width:100%; max-width:100%; padding:18px; box-shadow: 0 12px 32px rgba(11,120,209,0.06); }
+  .hero-banner{ height: clamp(220px, 36vh, 380px); }
+  .hero-banner::after{ opacity: 0.7; }
+  .slide-nav.prev{ left: 12px; }
+  .slide-nav.next{ right: 12px; }
+}
+
+
+/* Product card improvements */
+.card{ transition: transform var(--transition-medium), box-shadow var(--transition-medium); }
+.card:hover{ transform: translateY(-8px); box-shadow: 0 22px 60px rgba(11,120,209,0.08); }
+.card img{ height:180px; border-radius:10px; }
+
+/* Featured strip reduced padding and improved tap targets */
+.featured-row{ padding:8px; gap:10px; }
+.featured-card{ transition: transform var(--transition-medium), box-shadow var(--transition-medium); }
+.featured-card:active{ transform: translateY(-2px); }
+
+/* Footer subtle background */
+.footer{ background: linear-gradient(180deg, rgba(240,230,255,0.85) 0%, rgba(245,242,255,1) 100%); border-top: 1px solid rgba(160,32,240,0.06); }
+
+/* Responsive: tighten header on small devices */
+@media (max-width:900px){
+  :root{ --header-height:72px; }
+  .navbar .container.nav{ height: calc(var(--header-height) - 8px); margin:6px; }
+  .content-wrapper{ margin-top: -48px; }
+  .hero-text{ padding:18px; }
+}
+
+/* Accessibility: ensure focus styles are vivid */
+.nav-links a:focus, .btn:focus, .hamburger:focus{ outline: 3px solid rgba(11,120,209,0.14); outline-offset:3px; }
+
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:linear-gradient(180deg,var(--bg),#ffffff);
+  color:#123;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.45;
+  padding-top: var(--header-height); /* make room so fixed header doesn't cover content */
+}
+
+.container{
+  max-width:var(--max-width);
+  margin:28px auto;
+  padding:0 18px;
+}
+
+/* Container adjustment for hero */
+.container.hero-container {
+  max-width: 100%;
+  padding: 0;
+  margin-top: 0;
+}
+
+/* Navbar */
+.navbar{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  background: rgba(255,255,255,0.98);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(160,32,240,0.06);
+  box-shadow: var(--shadow);
+  padding: 0; /* container inside handles horizontal padding */
+  z-index: 1000;
+}
+.nav{
+  display:flex;
+  gap:18px;
+  align-items:center;
+  justify-content:flex-start; /* let .container.nav control spacing */
+  height: 100%;
+  position:relative; /* allow internal absolute items (hamburger) without affecting layout */
+}
+
+
+
+/* ensure the brand and nav-links read as a single centered group */
+.nav .brand{ margin-right:0; }
+.brand{
+  display:flex;
+  gap: var(--space-md);
+  align-items:center;
+}
+.brand img{
+  height: var(--logo-size);
+  width: var(--logo-size);
+  object-fit:contain;
+  border-radius: calc(var(--radius) - 2px);
+}
+.brand h1{
+  font-family: 'Orbitron', sans-serif;
+  font-size: 28px;
+  margin:0;
+  background: linear-gradient(135deg, var(--primary), var(--primary-600));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+  font-weight:700;
+}
+
+/* Nav links (styled as a centered pill group) */
+.nav-links{ display:flex; gap:12px; align-items:center; }
+.nav-links a{
+  color:var(--muted);
+  text-decoration:none;
+  padding:8px 12px;
+  border-radius:10px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight:600;
+  font-size:15px;
+  border:1px solid transparent;
+  background:transparent;
+  transition: all .14s ease;
+}
+.nav-links a:hover{
+  background: rgba(160,32,240,0.06);
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+.nav-links a.primary{
+  background: linear-gradient(90deg,var(--primary),var(--primary-600));
+  color:#fff;
+  box-shadow: 0 8px 22px rgba(160,32,240,0.12);
+}
+
+/* Header search */
+.search{ display:flex; align-items:center; gap:8px; margin:0 18px; flex:1; max-width:560px; }
+.search input[type="search"]{
+  flex:1; padding:10px 12px; border-radius:10px; border:1px solid rgba(9,8,19,0.06); background:#fff;
+  font-size:14px; box-shadow: inset 0 1px 0 rgba(18,20,30,0.02);
+}
+.search .btn{ padding:8px 12px; background:var(--primary); border-radius:10px; color:#fff; border:0; }
+.search .btn:hover{ filter:brightness(.98); transform:translateY(-1px); }
+
+/* Search suggestions dropdown (appears under header search on desktop) */
+.search{ position:relative; } /* ensure suggestion panel can position relative to input */
+.search-suggestions{
+  position:absolute;
+  left:0;
+  right:0;
+  top: calc(100% + 8px);
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(6,38,58,0.08);
+  border: 1px solid rgba(11,120,209,0.04);
+  z-index: 1202;
+  max-height: 260px;
+  overflow:auto;
+  display:none;
+  padding:6px;
+  gap:6px;
+  box-sizing:border-box;
+}
+.search-suggestions.open{ display:flex; flex-direction:column; }
+
+/* suggestion item */
+.search-suggestions button{
+  background:transparent;
+  border:0;
+  text-align:left;
+  padding:8px 10px;
+  border-radius:8px;
+  font-weight:600;
+  color:#0a2a46;
+  cursor:pointer;
+}
+.search-suggestions button:hover,
+.search-suggestions button[aria-selected="true"]{
+  background: rgba(160,32,240,0.06);
+  color: var(--primary);
+}
+
+/* subtle "no results" hint */
+.search-no-results{
+  margin-top:8px;
+  padding:10px;
+  border-radius:8px;
+  background: linear-gradient(180deg,#fff,#fbfdff);
+  border:1px solid rgba(11,120,209,0.04);
+  color:var(--muted);
+  font-size:14px;
+  display:none;
+}
+.search-no-results.show{ display:block; }
+
+/* ensure suggestions look good on small screens (full width under header) */
+@media (max-width:900px){
+  .search-suggestions{ position:fixed; left:12px; right:12px; top: calc(var(--header-height) + 12px); max-height:40vh; }
+}
+
+/* mobile: hide inline search and nav links; hamburger handles nav */
+@media (max-width:900px){
+  .search{ display:none; }
+  .nav-links{ display:none !important; }
+  .brand h1{ font-size:18px; }
+  .navbar .hamburger{ right: 18px; left: auto; }
+
+  .navbar .container.nav{ padding-left: 12px; padding-right: 12px; }
+}
+
+/* Page header */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin:18px 0}
+.h-title{font-size:22px;color:#0a2a46;margin:0}
+
+
+/* Product grid */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:18px;
+  margin-top:8px;
+}
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:14px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.card img{height:150px;width:100%;object-fit:cover;border-radius:8px}
+.card h3{margin:0;font-size:16px;color:#0a2a46}
+.card p{margin:0;color:var(--muted);font-size:13px}
+.card .meta{display:flex;justify-content:space-between;align-items:center}
+.price{font-weight:700;color:var(--primary)}
+.stock{font-size:12px;color:#2a7a3d}
+
+/* Buttons */
+.btn{
+  display:inline-block;padding:8px 12px;border-radius:8px;border:0;background:var(--primary);color:#fff;font-weight:600;cursor:pointer;
+}
+.btn.secondary{background:transparent;color:var(--primary);border:1px solid var(--accent)}
+.small{padding:6px 10px;font-size:13px}
+
+/* Product detail layout */
+.product-detail{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  align-items:start;
+  margin-top:12px;
+}
+.product-detail .pd-image img{width:100%;border-radius:8px;object-fit:cover}
+.product-detail .pd-info h2{margin-top:0}
+.qty{display:flex;gap:8px;align-items:center;margin-top:8px}
+.qty input{width:72px;padding:8px;border-radius:8px;border:1px solid #e6eef8}
+
+/* Cart table */
+.table{width:100%;border-collapse:collapse;margin-top:12px}
+.table th,.table td{padding:10px;border-bottom:1px solid #eef6fb;text-align:left}
+.table th{color:var(--muted);font-weight:600;font-size:13px}
+
+/* Admin layout */
+.grid-2{display:grid;grid-template-columns:1fr 2fr;gap:18px}
+.form{background:var(--card);padding:12px;border-radius:8px;box-shadow:var(--shadow)}
+.input, textarea, select{width:100%;padding:8px;border-radius:8px;border:1px solid #e8f2fb;margin-top:8px}
+.small-muted{font-size:13px;color:var(--muted)}
+
+/* Admin layout: sidebar + main */
+.admin-layout{
+  display:flex;
+  gap:20px;
+  align-items:flex-start;
+  padding:20px 18px 40px;
+  max-width:var(--max-width);
+  margin:0 auto;
+}
+
+/* Sidebar */
+.admin-sidebar{
+  width:220px;
+  background:var(--card);
+  border-radius:12px;
+  padding:14px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  flex-shrink:0;
+}
+.sidebar-brand{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding-bottom:6px;
+  border-bottom:1px solid #eef6fb;
+}
+.sidebar-brand img{ width:44px;height:44px;object-fit:contain;border-radius:8px }
+.sb-title{ font-weight:700;color:var(--primary) }
+.sb-sub{ font-size:12px;color:var(--muted) }
+
+/* Sidebar nav */
+.sidebar-nav{ display:flex;flex-direction:column;gap:6px;margin-top:6px }
+.sb-item{
+  background:transparent;
+  border:0;
+  text-align:left;
+  padding:10px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:600;
+  color:#123;
+}
+.sb-item:hover{ background:var(--accent); color:var(--primary) }
+.sb-item.active{ background:linear-gradient(90deg, rgba(11,120,209,0.08), transparent); color:var(--primary) }
+.sb-item.sb-danger{ color:#b02a2a; font-weight:700; margin-top:10px }
+
+/* allow a flexible spacer before logout */
+.sb-spacer{ flex:1 }
+
+/* Main admin area */
+.admin-main{ flex:1; display:flex;flex-direction:column; gap:14px; }
+
+/* Dashboard cards */
+.dashboard-cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;
+  margin-top:12px;
+}
+.dash-card{ padding:12px; border-radius:10px; background:var(--card); box-shadow:var(--shadow); }
+.dash-card .card-body{ display:flex;flex-direction:column; gap:6px; }
+.card-title{ color:var(--muted); font-size:13px; font-weight:700 }
+.card-value{ font-size:20px; font-weight:800; color:var(--primary) }
+.card-meta{ font-size:12px; color:var(--muted) }
+
+/* Dashboard actions */
+.dashboard-actions .btn{ margin-right:8px }
+
+/* Section spacing */
+.admin-section{ scroll-margin-top:100px; }
+
+/* Footer */
+.footer {
+  background: linear-gradient(180deg, #f8fcff 0%, #eef8ff 100%);
+  border-top: 1px solid rgba(11,120,209,0.08);
+  padding: 36px 0;
+  color: var(--muted);
+  box-shadow: 0 -4px 18px rgba(11,120,209,0.03);
+  font-size: 14px;
+}
+
+.footer-grid{
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 6px 18px;
+  display: grid;
+  grid-template-columns: 280px 1fr 1fr 1fr 240px;
+  gap: 22px;
+  align-items: start;
+}
+
+/* Column headings */
+.footer-column h4{
+  margin: 0 0 10px 0;
+  color: #073749;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+}
+
+/* Brand block in footer */
+.footer-column .brand{
+  gap: 10px;
+  align-items: flex-start;
+}
+.footer-column .brand img{
+  width:48px;height:48px;object-fit:contain;border-radius:8px;
+  box-shadow: 0 6px 18px rgba(11,120,209,0.06);
+}
+
+/* Link lists */
+.footer-links{ list-style:none; padding:0; margin:0; }
+.footer-links li{ margin:8px 0; }
+.footer-links a{
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .18s ease, transform .08s ease;
+}
+.footer-links a:hover{
+  color: var(--primary);
+  transform: translateX(4px);
+}
+
+/* Details text */
+.footer-column p.small-muted{
+  color: rgba(18,34,51,0.7);
+  margin: 0 0 8px 0;
+  line-height: 1.45;
+  font-size: 13px;
+}
+
+/* Contact links */
+.footer-column a[href^="tel"],
+.footer-column a[href^="mailto"]{
+  color: var(--primary);
+  font-weight:600;
+  text-decoration:none;
+}
+
+/* Newsletter & form */
+.newsletter-form{
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+  align-items:center;
+}
+.newsletter-form input[type="email"]{
+  flex:1;
+  min-width:0;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid #e6f4fb;
+  background:#fff;
+  font-size:14px;
+  outline: none;
+  box-shadow: inset 0 1px 0 rgba(18,34,51,0.02);
+}
+.newsletter-form input[type="email"]::placeholder{ color: #9fb8cc; }
+.newsletter-form .btn{
+  padding:10px 14px;
+  border-radius:10px;
+  font-size:14px;
+}
+
+/* Social icons */
+.social-icons{ display:flex; gap:8px; margin-top:8px; }
+.social{
+  display:inline-flex;
+  width:36px;height:36px;
+  border-radius:8px;
+  align-items:center;justify-content:center;
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 6px 18px rgba(11,120,209,0.06);
+  text-decoration:none;
+  font-weight:700;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.social:hover{ transform: translateY(-4px); box-shadow: 0 10px 26px rgba(11,120,209,0.10); }
+
+/* make social icons use primary color on hover */
+.social:hover{ background: var(--primary); color: #fff; box-shadow: 0 12px 34px rgba(160,32,240,0.14); transform: translateY(-4px); }
+
+/* utility: visually hidden for accessible labels */
+.visually-hidden{ position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px, 1px, 1px, 1px); white-space:nowrap; border:0; padding:0; margin:-1px; }
+
+/* footer links use muted color and purple on hover */
+.footer-links a{ color: var(--muted); }
+.footer-links a:hover{ color: var(--primary); transform: translateX(4px); }
+
+/* bottom meta row */
+.footer > .container:last-child{
+  margin-top:18px;
+  padding-top:14px;
+  border-top: 1px solid rgba(11,120,209,0.03);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+/* small-muted adjustments in footer */
+.footer .small-muted{
+  color: rgba(18,34,51,0.62);
+  font-size:13px;
+}
+
+/* Responsive tweaks */
+@media (max-width:1100px){
+  .footer-grid{ grid-template-columns: 1fr 1fr; }
+  .footer-column.footer-contact{ order: 4; }
+}
+
+/* Mobile / responsive improvements */
+
+/* Ensure container becomes fluid on small screens */
+@media (max-width:1100px){
+  .container { max-width: 95%; padding: 0 14px; margin: 18px auto; }
+}
+
+/* Grid responsiveness: more granular breakpoints */
+@media (max-width:900px){
+  .grid { grid-template-columns: repeat(2, 1fr); gap:14px; }
+  .dashboard-cards{ grid-template-columns: repeat(2, 1fr); }
+  .brand h1{ font-size:20px; } /* reduce header title on smaller screens */
+  .nav-links{ flex-wrap:wrap; gap:10px; }
+}
+
+/* Small screens: single column product grid, adjusted paddings */
+@media (max-width:640px){
+  .container{ padding:0 12px; margin:12px auto; }
+  .grid{ grid-template-columns: 1fr; gap:12px; }
+  .card{ padding:12px; }
+  .brand img{ height:40px; width:40px; }
+  .brand h1{ font-size:18px; }
+
+  /* Buttons: full width for easier tapping on mobile */
+  .btn{ width:100%; padding:12px 14px; border-radius:10px; box-sizing:border-box; }
+  .btn.small{ width:auto; padding:8px 10px; }
+
+  /* Slide nav (arrows) and dots easier to tap */
+  .slide-nav { width:48px; height:48px; }
+  .dot{ width:14px; height:14px; }
+
+  /* Featured row: allow wrap into multiple rows and center items */
+  .featured-row{
+    flex-wrap:wrap;
+    justify-content:center;
+    padding:10px;
+    gap:10px;
+  }
+  .featured-card{ min-width: 150px; max-width: 48%; }
+}
+
+/* Extra small phones */
+@media (max-width:420px){
+  .container{ padding:0 10px; }
+  .brand img{ height:36px; width:36px; }
+  .brand h1{ font-size:16px; }
+  .hero-text { padding:16px; height:auto; }
+  .hero-ctas .btn{ width:100%; }
+  .featured-card{ max-width:100%; min-width:120px; }
+  .slide-nav { width:44px; height:44px; }
+}
+
+/* Tables: responsive wrapper and compact styling */
+.table{ display:table; width:100%; border-collapse:collapse; }
+.table-wrapper{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.table th,.table td{ white-space:nowrap; }
+
+/* If you render tables, wrap them like:
+   <div class="table-wrapper"><table class="table">...</table></div>
+   This keeps tables scrollable on mobile without breaking layout.
+*/
+
+/* Hero / Banner adjustments for smaller screens (prevent extreme heights) */
+@media (max-width:900px){
+  .hero-banner, .slides { height: 40vh; min-height: 260px; max-height: 420px; }
+}
+@media (max-width:480px){
+  .hero-banner, .slides { height: 34vh; min-height: 180px; }
+  .hero-banner { margin-left: 0; margin-right: 0; left: 0; right: 0; width: 100%; }
+}
+
+/* Header / navbar polish for vertical centering on all screens */
+.navbar{ height: var(--header-height); }
+.container.nav, .nav { align-items:center; }
+
+/* Touch target polish */
+a, button, .dot, .slide-nav { -webkit-tap-highlight-color: rgba(0,0,0,0.06); touch-action: manipulation; }
+
+/* Reduce hero-text overlap on small devices so nothing is cut off */
+@media (max-width:900px){
+  .content-wrapper { margin-top: -40px; }
+}
+
+/* Featured-row: make horizontal scroll smoother and allow snapping (optional UX) */
+.featured-row{
+  scroll-snap-type: x mandatory;
+}
+.featured-row > .featured-card{
+  scroll-snap-align: start;
+}
+
+/* Keep footer readable on small screens */
+@media (max-width:640px){
+  .footer-grid{ grid-template-columns: 1fr; gap:12px; padding: 12px; }
+  footer { padding: 18px 12px; border-radius:10px; }
+  .footer > .container:last-child{ flex-direction:column; align-items:flex-start; gap:8px; }
+}
+
+/* Accessibility: increase focus outlines for keyboard / mobile focus helpers */
+:focus{ outline: 3px solid rgba(11,120,209,0.12); outline-offset:2px; }
+
+/* Hero/banner */
+.hero {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.hero-inner {
+  max-width: 100%;
+}
+
+/* Hero layout: banner on top, content (text + featured) below */
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  max-width: 100%;
+}
+
+/* banner */
+.hero-banner {
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  width: 100vw;
+  height: 90vh;           /* large, responsive banner height */
+  min-height: 360px;
+  max-height: 900px;
+  overflow: hidden;
+  background: #000;       /* fallback while images load */
+}
+
+/* Slides container is full size of banner */
+.slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Each slide covers the banner area */
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 700ms ease, transform 8s ease;
+}
+.slide[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 2;
+}
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Slightly reduce hero height on small screens to keep banner visible */
+@media (max-width:900px){
+  .hero-banner { height: 44vh; min-height: 220px; max-height: 420px; }
+  .slides, .slide { height:100%; }
+}
+
+/* Keep nav and dots visible over full-bleed banner */
+.slide-nav { z-index: 6; }
+.slide-dots { z-index: 6; }
+
+/* Centered content wrapper — card and featured area share same max width */
+.content-wrapper {
+  max-width: var(--max-width);
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  /* slight negative top margin to overlap the card onto the banner */
+  margin-top: -80px;
+  box-sizing: border-box;
+}
+
+/* Hero text card (centered, matches content width) */
+.hero-text {
+  /* make card match banner-like size and center content */
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* vertical centering like a banner card */
+  align-items: flex-start;
+  height: clamp(320px, 45vh, 520px); /* responsive banner-card height */
+  min-height: 320px;
+  padding: 32px 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(11,120,209,0.06);
+  box-shadow: 0 18px 40px rgba(11,120,209,0.12);
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,250,0.98));
+  position: relative;
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+/* ensure heading and paragraph spacing works inside tall card */
+.hero-text h2 {
+  margin: 0 0 10px 0;
+  line-height: 1.08;
+}
+
+.hero-text p {
+  margin: 0 0 18px 0;
+}
+
+/* keep CTAs grouped and avoid them sticking to the very bottom on small screens */
+.hero-ctas { margin-top: 10px; display:flex; gap:12px; flex-wrap:wrap; }
+.hero-ctas {
+  margin-top: 10px;
+  display: flex;
+  gap: 34px;
+  flex-wrap: wrap;
+  justify-content: center; /* <-- centered */
+  align-items: center;
+}
+
+/* If you want the buttons stacked on small screens and still centered */
+@media (max-width: 640px) {
+  .hero-ctas { flex-direction: column; gap: 10px; }
+}
+
+/* Responsive: smaller heights and tighter padding on narrow screens */
+@media (max-width: 900px) {
+  .hero-text {
+    height: clamp(260px, 38vh, 380px);
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-text {
+    height: auto; /* allow natural height on very small screens for readability */
+    padding: 16px;
+  }
+  .hero-ctas { gap:10px; }
+}
+
+/* Featured products strip - update margin */
+.featured-wrap {
+  margin-top: 24px;
+  max-width: var(--max-width);
+  margin: 24px auto;
+  padding: 0 18px;
+}
+.featured-row{
+  display:flex;
+  gap:12px;
+  overflow-x:auto;
+  padding:12px;
+  scrollbar-width:none;
+  align-items:stretch;
+  /* allow transform animations of children without clipping */
+  will-change: transform;
+  position:relative;
+}
+.featured-row::-webkit-scrollbar{ display:none; }
+
+/* Card polish */
+.featured-card{
+  padding: 16px 18px;                 /* more internal padding */
+  min-width: 200px;
+  max-width: 260px;
+  min-height: 110px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: linear-gradient(180deg, #ffffff, #fbfdff);
+  border-radius: 12px;
+  border: 1px solid rgba(11,120,209,0.06);
+  box-shadow: 0 14px 36px rgba(11,120,209,0.06);
+  transition: transform 320ms cubic-bezier(.2,.9,.2,1), box-shadow 240ms ease;
+}
+.featured-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 22px 58px rgba(11,120,209,0.10);
+}
+
+/* Ensure image remains compact and aligned */
+.featured-card img {
+  width: 72px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+/* Stylish product name: display font + gradient text + spacing from card edge */
+.featured-card .finfo {
+  flex: 1;
+  min-width: 0;
+  padding-left: 6px; /* small offset so title isn't flush to the image */
+}
+.featured-card .finfo h4 {
+  margin: 0;
+  font-family: 'Montserrat', 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  /* gradient text treatment */
+  background: linear-gradient(90deg, var(--primary), var(--primary-600));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  padding-right: 6px;
+  display: block;
+}
+
+/* price sits below name with a little breathing room */
+.featured-card .finfo .price {
+  margin-top: 6px;
+  font-weight: 800;
+  color: var(--primary);
+  font-size: 13px;
+}
+
+/* Product grid - keep cards away from viewport edges and centered */
+#productGrid {
+  max-width: var(--max-width);    /* align with site content width on large screens */
+  margin: 0 auto;                 /* center the grid */
+  padding: 0 18px;                /* horizontal breathing room (desktop/tablet) */
+  box-sizing: border-box;
+}
+
+/* Slightly tighter padding on medium screens */
+@media (max-width: 900px) {
+  #productGrid { padding: 0 14px; }
+}
+
+/* Mobile: ensure cards are not flush and padding is modest */
+@media (max-width: 640px) {
+  #productGrid { padding: 0 12px; }
+}
+
+/* Optional safety: keep inner grid-gap visually consistent if container is narrow */
+#productGrid.grid { gap: 18px; }
+
+/* --- Responsive hero/banner overrides (append) --- */
+/* Centralized sizing variables for the hero so it scales smoothly */
+:root {
+  --banner-max-height: 900px;
+  --banner-min-height: 200px;
+  --banner-desktop-vh: 90vh;
+  --banner-tablet-vh: 56vh;
+  --banner-mobile-vh: 42vh;
+  --hero-text-maxw: 760px;
+  --hero-text-padding-lg: 36px;
+  --hero-text-padding-sm: 18px;
+  --hero-heading-min: 18px;
+  --hero-heading-max: 34px;
+}
+
+/* Banner base: prefer aspect-ratio + clamp height for predictable scaling */
+.hero-banner {
+  /* keep full-bleed behavior from earlier but constrain height more predictably */
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  width: 100vw;
+  aspect-ratio: 16/7;
+  height: clamp(var(--banner-min-height), var(--banner-desktop-vh), var(--banner-max-height));
+  min-height: var(--banner-min-height);
+  max-height: var(--banner-max-height);
+  overflow: hidden;
+  background: #000;
+}
+
+/* Vignette overlay: slightly more forgiving on small screens so text doesn't get crushed */
+.hero-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(3,18,30,0.16) 0%,
+    rgba(3,18,30,0.06) 36%,
+    rgba(255,255,255,0) 100%);
+  mix-blend-mode: multiply;
+  transition: opacity 180ms ease;
+  opacity: 0.92;
+}
+
+/* Ensure slides/images always cover and keep focal point centered */
+.slides, .slide, .slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.slide img {
+  object-fit: cover;
+  object-position: center center;
+  display:block;
+  width:100%;
+  height:100%;
+  transition: transform 700ms ease, filter 700ms ease;
+}
+
+/* gentle scale for active slide */
+.slide[data-active="true"] img { transform: scale(1.02); }
+
+/* Hero text card: responsive width, padding, typography */
+.hero-text {
+  position: relative;
+  z-index: 10;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  max-width: clamp(280px, 48%, var(--hero-text-maxw));
+  width: calc(100% - 48px);
+  box-sizing: border-box;
+  padding: clamp(16px, 2.5vw, var(--hero-text-padding-lg));
+  margin: 0 auto;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,250,0.98));
+  box-shadow: 0 18px 40px rgba(160,32,240,0.06);
+}
+
+/* Headings and body scale fluidly */
+.hero-text h2 {
+  margin: 0 0 10px 0;
+  font-size: clamp(var(--hero-heading-min), 3.2vw, var(--hero-heading-max));
+  line-height: 1.06;
+  color: #042238;
+}
+.hero-text p {
+  margin: 0 0 14px 0;
+  font-size: clamp(13px, 1.6vw, 16px);
+  color: rgba(4,34,56,0.78);
+}
+
+/* CTAs keep spacing but size down on small screens */
+.hero-ctas { margin-top: 10px; display:flex; gap:12px; flex-wrap:wrap; }
+.hero-ctas {
+  margin-top: 10px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center; /* <-- centered */
+  align-items: center;
+}
+
+/* If you want the buttons stacked on small screens and still centered */
+@media (max-width: 640px) {
+  .hero-ctas { flex-direction: column; gap: 10px; }
+}
+
+/* Nav arrows/dots - ensure they are always visible and tappable */
+.slide-nav { width: 48px; height:48px; }
+.slide-nav.prev { left: calc(50% - 50vw + 20px); }
+.slide-nav.next { right: calc(50% - 50vw + 20px); }
+
+.slide-dots { bottom: 18px; }
+
+/* Reduce hero-card overlap on smaller viewports so nothing is clipped */
+.content-wrapper { margin-top: -56px; }
+@media (max-width:1200px){
+  .hero-banner { height: clamp(320px, var(--banner-tablet-vh), 760px); }
+  .content-wrapper { margin-top: -48px; }
+}
+
+/* Tablet/smaller laptop */
+@media (max-width:900px){
+  .hero-banner {
+    left: 0;
+    right: 0;
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    height: clamp(260px, var(--banner-tablet-vh), 520px);
+    border-radius: 0;
+  }
+
+  .hero-banner::after { opacity: 0.8; }
+
+  /* stack hero text as a card inside the flow (avoid extreme negative overlap) */
+  .content-wrapper { margin-top: -36px; padding: 0 14px; }
+  .hero-text {
+    width: 100%;
+    max-width: 100%;
+    padding: clamp(14px, 3.2vw, 24px);
+    box-shadow: 0 12px 32px rgba(11,120,209,0.06);
+  }
+
+  .slide-nav.prev { left: 14px; }
+  .slide-nav.next { right: 14px; }
+
+  .slide-dots { bottom: 14px; }
+}
+
+/* Mobile phones */
+@media (max-width:640px){
+  .hero-banner {
+    height: clamp(220px, var(--banner-mobile-vh), 380px);
+    min-height: 180px;
+  }
+
+  .hero-text {
+    padding: var(--hero-text-padding-sm);
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(11,120,209,0.06);
+  }
+
+  .hero-text h2 { font-size: clamp(16px, 5.2vw, 22px); }
+  .hero-ctas .btn { width:100%; padding:12px 14px; }
+
+  .slide-nav { width:44px; height:44px; }
+  .slide-nav.prev { left: 12px; }
+  .slide-nav.next { right: 12px; }
+
+  .slide-dots { gap:8px; bottom: 12px; }
+}
+
+/* Very small phones */
+@media (max-width:420px){
+  .hero-banner { height: clamp(180px, 36vh, 300px); }
+  .hero-text { padding: 12px; }
+  .hero-text h2 { font-size: 18px; }
+  .hero-ctas .btn { font-size: 15px; }
+  .content-wrapper { margin-top: -16px; padding: 0 10px; }
+}
+
+/* Mobile / small-tablet fixes to ensure the banner is fully visible */
+@media (max-width:900px){
+  /* keep the banner in the normal flow so the fixed header won't clip it */
+  .hero-banner {
+    position: static;        /* remove the full-bleed absolute positioning on mobile */
+    left: auto;
+    right: auto;
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    /* use a viewport-relative but constrained height so it never fills too much space */
+    height: clamp(220px, 40vh, 380px);
+    min-height: 180px;
+    max-height: 420px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  /* make slides/images fill the static banner area */
+  .slides, .slide, .slide img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* reduce overlap so content below the banner is not pushed off-screen */
+  .content-wrapper {
+    margin-top: -24px; /* smaller overlap on mobile */
+    padding: 0 14px;
+  }
+
+  /* let hero-text size naturally on small screens */
+  .hero-text {
+    height: auto;
+    min-height: 0;
+    padding: 16px;
+    box-shadow: 0 12px 28px rgba(11,120,209,0.06);
+  }
+
+  /* ensure header spacing is respected */
+  body { padding-top: var(--header-height); }
+}
+
+/* Extra-small phones — be extra conservative */
+@media (max-width:420px){
+  .hero-banner {
+    height: clamp(160px, 34vh, 300px);
+    min-height: 140px;
+    max-height: 320px;
+  }
+  .content-wrapper { margin-top: -16px; padding: 0 10px; }
+  .hero-text { padding: 12px; }
+}
+
+/* Brand intro + drop animations (header logo + brand name) */
+@media (prefers-reduced-motion: no-preference) {
+  /* small timing tokens */
+  :root { --brand-logo-dur: 520ms; --brand-name-dur: 640ms; --brand-drop-dur: 420ms; }
+
+  /* Logo appears with a gentle scale & fade */
+  @keyframes brand-logo-in {
+    from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Brand name intro: subtle upward slide, tighten letter-spacing */
+  @keyframes brand-name-intro {
+    0%   { opacity: 0; transform: translateY(8px) scale(0.995); letter-spacing: -0.06em; }
+    60%  { opacity: 1; transform: translateY(-2px) scale(1.002); letter-spacing: -0.02em; }
+    100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: -0.02em; }
+  }
+
+  /* Drop / settle bounce for the brand group after intro */
+  @keyframes brand-drop {
+    0%   { transform: translateY(0); }
+    60%  { transform: translateY(6px); }
+    100% { transform: translateY(0); }
+  }
+
+  /* Apply to the header brand elements */
+  .brand .logo-img {
+    display: inline-block;
+    opacity: 0;
+    transform-origin: center;
+    animation: brand-logo-in var(--brand-logo-dur) cubic-bezier(.2,.9,.3,1) 120ms both;
+    will-change: transform, opacity;
+  }
+
+  .brand .brand-name {
+    display: inline-block;
+    opacity: 0;
+    transform-origin: left center;
+    animation: brand-name-intro var(--brand-name-dur) cubic-bezier(.2,.85,.25,1) 260ms both;
+    will-change: transform, opacity, letter-spacing;
+  }
+
+  /* Slight combined group drop/bounce after logo+name finish */
+  .brand {
+    /* do not override existing layout; this just adds a short transform after a delay */
+    animation: brand-drop var(--brand-drop-dur) cubic-bezier(.22,.9,.35,1) calc(var(--brand-logo-dur) + var(--brand-name-dur) + 120ms) both;
+    will-change: transform;
+  }
+
+  /* Make sure the animations are subtle on small screens */
+  @media (max-width: 750px) {
+    .brand .logo-img { animation-duration: 440ms; animation-delay: 80ms; }
+    .brand .brand-name { animation-duration: 520ms; animation-delay: 200ms; }
+    .brand { animation-duration: 320ms; animation-delay: calc(440ms + 520ms / 2); }
+  }
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .brand .logo-img,
+  .brand .brand-name,
+  .brand { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
+}
+
+/* Product grid — equal-size, responsive cards (scoped to index productGrid) */
+#productGrid.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+  align-items: stretch; /* ensure equal-height rows */
+}
+
+/* Make each card a column-flex so content stretches consistently */
+#productGrid .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  height: 100%;
+  min-height: 0; /* allow smaller heights on mobile */
+  padding: 14px;
+  
+  box-sizing: border-box;
+}
+
+/* Reserve a consistent image area at the top of each card */
+#productGrid .card img {
+  width: 100%;
+  height: 180px; /* consistent image height */
+  object-fit: cover;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+/* Card inner content grows to equalize heights */
+#productGrid .card > :not(img) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Title, description and meta spacing inside card */
+#productGrid .card h3 { margin: 10px 0 6px 0; font-size: 16px; line-height:1.1; color:#0a2a46; font-weight:700; }
+#productGrid .card p { margin: 0 0 10px 0; color:var(--muted); font-size:13px; flex:0 0 auto; }
+
+/* Actions aligned at bottom */
+#productGrid .card .meta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; }
+#productGrid .card .meta .actions { display:flex; gap:8px; align-items:center; }
+#productGrid .card .meta .price { font-weight:800; color:var(--primary); }
+
+/* Hover lift consistent with equal-size cards */
+#productGrid .card:hover { transform: translateY(-6px); box-shadow: 0 22px 60px rgba(11,120,209,0.08); transition: transform 180ms ease, box-shadow 180ms ease; }
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  #productGrid .card { padding:12px; min-height: 0; }
+  #productGrid .card img { height:150px; }
+}
+
+@media (max-width: 640px) {
+  #productGrid.grid { grid-template-columns: 1fr; gap:12px; }
+  #productGrid .card img { height:140px; }
+  #productGrid .card .meta { flex-direction:column; align-items:stretch; gap:8px; }
+  /* remove any extra outer spacing to keep a tight, professional mobile layout */
+  .content-wrapper { padding-left: 12px; padding-right: 12px; }
+}
+
+/* Remove unnecessary default margins inside hero/card stack on small screens */
+@media (max-width:900px){
+  .hero-text { margin-bottom: 6px; }
+  .featured-wrap { margin-top: 12px; padding: 0 12px; }
+}
+
+/* Prevent horizontal scrolling globally (defensive) */
+html, body {
+  overflow-x: hidden; /* hide any accidental horizontal overflow on mobile */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Ensure all images are responsive by default */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Make full-bleed banner and slides respect viewport width */
+.hero-banner, .slides, .slide {
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+
+/* Keep the full-bleed header inner padded so it doesn't create overflow */
+.container.nav.full-bleed {
+  box-sizing: border-box;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+/* Tighten paddings and avoid edges touching on small screens */
+@media (max-width: 900px) {
+  .content-wrapper { padding-left: 12px; padding-right: 12px; margin-top: -24px; }
+  .container { padding-left: 12px; padding-right: 12px; }
+  .featured-row { padding-left: 8px; padding-right: 8px; gap: 12px; }
+  /* ensure hero-card and other stacked blocks do not exceed viewport */
+  .hero-text, .featured-card, .card { box-sizing: border-box; width: 100%; }
+}
+
+/* Ensure the centered mobile nav panel never exceeds viewport width */
+@media (max-width:900px){
+  body.nav-open #siteNav {
+    width: min(96%, 420px);
+    left: 50%;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+  }
+}
+
+/* If any element uses explicit 100vw elsewhere, ensure it doesn't cause overflow when scrollbar present */
+*[style*="100vw"] { max-width: 100%; box-sizing: border-box; }
+
+/* --- Hero corner polish: consistent rounded corners across banner + hero card --- */
+:root {
+  --hero-radius: 14px; /* central token for hero rounding */
+}
+
+/* Apply rounding to the full-bleed banner and ensure images are clipped */
+.hero-banner {
+  border-radius: var(--hero-radius);
+  overflow: hidden;            /* clip slides/images to the rounded corners */
+  -webkit-mask-image: none;    /* defensive: ensure mask not interfering on some browsers */
+}
+
+/* Ensure slides/images inside banner do not overflow the rounded corners */
+.hero-banner .slide img,
+.hero-banner .slides,
+.hero-banner .slide {
+  border-radius: 0; /* image is clipped by .hero-banner; avoid double rounding */
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Make the hero text card match the same radius for visual harmony */
+.hero-text {
+  border-radius: calc(var(--hero-radius) - 2px);
+  overflow: hidden; /* keep internal content neat if it grows */
+}
+
+/* Slightly reduce radius on very small screens for better fit */
+@media (max-width: 420px) {
+  :root { --hero-radius: 10px; }
+  .hero-text { border-radius: 10px; }
+}
+
+/* Hero image utility: rounded corners + padding + responsive safeguards */
+.hero-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  border-radius: 25px;     /* Rounded corners */
+  padding: 40px;           /* Spacing around the image */
+  background-clip: padding-box;
+  -webkit-background-clip: padding-box;
+  overflow: hidden;
+  object-fit: cover;       /* keep image coverage when used on replaced elements */
+}
+
+/* Slightly smaller padding/radius on narrow screens for balance */
+@media (max-width: 640px) {
+  .hero-image {
+    border-radius: 12px;
+    padding: 12px;
+  }
+}
+
+/* Fix: avoid black strip after hero image by removing img padding and ensuring banner background is non-black */
+.hero-image {
+  /* remove the padding that revealed underlying banner background */
+  padding: 0 !important;
+
+  /* apply consistent rounded corners that match the banner */
+  border-radius: var(--hero-radius) !important;
+  -webkit-border-radius: var(--hero-radius) !important;
+
+  /* keep image behavior predictable */
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-sizing: border-box;
+  background: transparent !important;
+  margin: 0;
+}
+
+/* Ensure the hero banner does not fall back to pure black which can show through
+   when images are sized or animated. Use a subtle gradient similar to the scene. */
+.hero-banner {
+  background: linear-gradient(180deg,
+    rgba(92,40,160,0.08) 0%,
+    rgba(120,46,200,0.06) 45%,
+    rgba(255,255,255,0.02) 100%) !important;
+}
+
+/* Defensive: if an image still uses padding for some reason, make its padding area match the banner */
+.hero-image[style*="padding"] {
+  background: linear-gradient(180deg, rgba(92,40,160,0.08) 0%, rgba(120,46,200,0.06) 45%, rgba(255,255,255,0.02) 100%) !important;
+}
+
+/* Small-screen tweak to keep corners balanced */
+@media (max-width: 640px) {
+  .hero-image { border-radius: calc(var(--hero-radius) - 4px) !important; }
+  .hero-banner { background-position: center top; }
+}
+
+/* Make the header Track Order button match .nav-links a styling */
+#trackOrderBtn {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: all .14s ease; /* match the nav-links transition */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+/* Hover / active state to mirror nav-links behavior */
+#trackOrderBtn:hover,
+#trackOrderBtn:focus {
+  background: rgba(160,32,240,0.06);
+  color: var(--primary);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* Keep small / compact appearance on narrow screens consistent */
+@media (max-width:900px){
+  #trackOrderBtn {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+}
+
+/* If other track-order-like links exist (e.g., in nav), ensure consistency */
+.nav-links a[href*="trackorder"], .nav-links a.track-order {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: all .14s ease;
+}
+.nav-links a[href*="trackorder"]:hover,
+.nav-links a.track-order:hover,
+.nav-links a[href*="trackorder"]:focus,
+.nav-links a.track-order:focus {
+  background: rgba(160,32,240,0.06);
+  color: var(--primary);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* Loader Animation (From UIverse.io by Admin12121) */
+.loader {
+  --duration: 3s;
+  --primary: rgba(39, 94, 254, 1);
+  --primary-light: #2f71ff;
+  --primary-rgba: rgba(39, 94, 254, 0);
+  width: 200px;
+  height: 320px;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+@media (max-width: 480px) {
+  .loader {
+    zoom: 0.44;
+  }
+}
+
+.loader:before, .loader:after {
+  --r: 20.5deg;
+  content: "";
+  width: 320px;
+  height: 140px;
+  position: absolute;
+  right: 32%;
+  bottom: -11px;
+  background: #e8e8e8;
+  transform: translateZ(200px) rotate(var(--r));
+  -webkit-animation: mask var(--duration) linear forwards infinite;
+  animation: mask var(--duration) linear forwards infinite;
+}
+
+.loader:after {
+  --r: -20.5deg;
+  right: auto;
+  left: 32%;
+}
+
+.loader .ground {
+  position: absolute;
+  left: -50px;
+  bottom: -120px;
+  transform-style: preserve-3d;
+  transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1);
+}
+
+.loader .ground div {
+  transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(0);
+  width: 200px;
+  height: 200px;
+  background: var(--primary);
+  background: linear-gradient(45deg, var(--primary) 0%, var(--primary) 50%, var(--primary-light) 50%, var(--primary-light) 100%);
+  transform-style: preserve-3d;
+  -webkit-animation: ground var(--duration) linear forwards infinite;
+  animation: ground var(--duration) linear forwards infinite;
+}
+
+.loader .ground div:before, .loader .ground div:after {
+  --rx: 90deg;
+  --ry: 0deg;
+  --x: 44px;
+  --y: 162px;
+  --z: -50px;
+  content: "";
+  width: 156px;
+  height: 300px;
+  opacity: 0;
+  background: linear-gradient(var(--primary), var(--primary-rgba));
+  position: absolute;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translate(var(--x), var(--y)) translateZ(var(--z));
+  -webkit-animation: ground-shine var(--duration) linear forwards infinite;
+  animation: ground-shine var(--duration) linear forwards infinite;
+}
+
+.loader .ground div:after {
+  --rx: 90deg;
+  --ry: 90deg;
+  --x: 0;
+  --y: 177px;
+  --z: 150px;
+}
+
+.loader .box {
+  --x: 0;
+  --y: 0;
+  position: absolute;
+  -webkit-animation: var(--duration) linear forwards infinite;
+  animation: var(--duration) linear forwards infinite;
+  transform: translate(var(--x), var(--y));
+}
+
+.loader .box div {
+  background-color: var(--primary);
+  width: 48px;
+  height: 48px;
+  position: relative;
+  transform-style: preserve-3d;
+  -webkit-animation: var(--duration) ease forwards infinite;
+  animation: var(--duration) ease forwards infinite;
+  transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0);
+}
+
+.loader .box div:before, .loader .box div:after {
+  --rx: 90deg;
+  --ry: 0deg;
+  --z: 24px;
+  --y: -24px;
+  --x: 0;
+  content: "";
+  position: absolute;
+  background-color: inherit;
+  width: inherit;
+  height: inherit;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translate(var(--x), var(--y)) translateZ(var(--z));
+  filter: brightness(var(--b, 1.2));
+}
+
+.loader .box div:after {
+  --rx: 0deg;
+  --ry: 90deg;
+  --x: 24px;
+  --y: 0;
+  --b: 1.4;
+}
+
+.loader .box.box0 { --x: -220px; --y: -120px; left: 58px; top: 108px; }
+.loader .box.box1 { --x: -260px; --y: 120px; left: 25px; top: 120px; }
+.loader .box.box2 { --x: 120px; --y: -190px; left: 58px; top: 64px; }
+.loader .box.box3 { --x: 280px; --y: -40px; left: 91px; top: 120px; }
+.loader .box.box4 { --x: 60px; --y: 200px; left: 58px; top: 132px; }
+.loader .box.box5 { --x: -220px; --y: -120px; left: 25px; top: 76px; }
+.loader .box.box6 { --x: -260px; --y: 120px; left: 91px; top: 76px; }
+.loader .box.box7 { --x: -240px; --y: 200px; left: 58px; top: 87px; }
+
+.loader .box0 { -webkit-animation-name: box-move0; animation-name: box-move0; }
+.loader .box0 div { -webkit-animation-name: box-scale0; animation-name: box-scale0; }
+.loader .box1 { -webkit-animation-name: box-move1; animation-name: box-move1; }
+.loader .box1 div { -webkit-animation-name: box-scale1; animation-name: box-scale1; }
+.loader .box2 { -webkit-animation-name: box-move2; animation-name: box-move2; }
+.loader .box2 div { -webkit-animation-name: box-scale2; animation-name: box-scale2; }
+.loader .box3 { -webkit-animation-name: box-move3; animation-name: box-move3; }
+.loader .box3 div { -webkit-animation-name: box-scale3; animation-name: box-scale3; }
+.loader .box4 { -webkit-animation-name: box-move4; animation-name: box-move4; }
+.loader .box4 div { -webkit-animation-name: box-scale4; animation-name: box-scale4; }
+.loader .box5 { -webkit-animation-name: box-move5; animation-name: box-move5; }
+.loader .box5 div { -webkit-animation-name: box-scale5; animation-name: box-scale5; }
+.loader .box6 { -webkit-animation-name: box-move6; animation-name: box-move6; }
+.loader .box6 div { -webkit-animation-name: box-scale6; animation-name: box-scale6; }
+.loader .box7 { -webkit-animation-name: box-move7; animation-name: box-move7; }
+.loader .box7 div { -webkit-animation-name: box-scale7; animation-name: box-scale7; }
+
+@-webkit-keyframes box-move0 { 12% { transform: translate(var(--x), var(--y)); } 25%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@keyframes box-move0 { 12% { transform: translate(var(--x), var(--y)); } 25%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@-webkit-keyframes box-scale0 { 6% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 14%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@keyframes box-scale0 { 6% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 14%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@-webkit-keyframes box-move1 { 16% { transform: translate(var(--x), var(--y)); } 29%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@keyframes box-move1 { 16% { transform: translate(var(--x), var(--y)); } 29%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@-webkit-keyframes box-scale1 { 10% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 18%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@keyframes box-scale1 { 10% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 18%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@-webkit-keyframes box-move2 { 20% { transform: translate(var(--x), var(--y)); } 33%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@keyframes box-move2 { 20% { transform: translate(var(--x), var(--y)); } 33%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@-webkit-keyframes box-scale2 { 14% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 22%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@keyframes box-scale2 { 14% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 22%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@-webkit-keyframes box-move3 { 24% { transform: translate(var(--x), var(--y)); } 37%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@keyframes box-move3 { 24% { transform: translate(var(--x), var(--y)); } 37%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@-webkit-keyframes box-scale3 { 18% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 26%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@keyframes box-scale3 { 18% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 26%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@-webkit-keyframes box-move4 { 28% { transform: translate(var(--x), var(--y)); } 41%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@keyframes box-move4 { 28% { transform: translate(var(--x), var(--y)); } 41%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@-webkit-keyframes box-scale4 { 22% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 30%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@keyframes box-scale4 { 22% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 30%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@-webkit-keyframes box-move5 { 32% { transform: translate(var(--x), var(--y)); } 45%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@keyframes box-move5 { 32% { transform: translate(var(--x), var(--y)); } 45%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@-webkit-keyframes box-scale5 { 26% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 34%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@keyframes box-scale5 { 26% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 34%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@-webkit-keyframes box-move6 { 36% { transform: translate(var(--x), var(--y)); } 49%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@keyframes box-move6 { 36% { transform: translate(var(--x), var(--y)); } 49%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@-webkit-keyframes box-scale6 { 30% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 38%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@keyframes box-scale6 { 30% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 38%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@-webkit-keyframes box-move7 { 40% { transform: translate(var(--x), var(--y)); } 53%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@keyframes box-move7 { 40% { transform: translate(var(--x), var(--y)); } 53%, 52% { transform: translate(0, 0); } 80% { transform: translate(0, -32px); } 90%, 100% { transform: translate(0, 188px); } }
+@-webkit-keyframes box-scale7 { 34% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 42%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@keyframes box-scale7 { 34% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(0); } 42%, 100% { transform: rotateY(-47deg) rotateX(-15deg) rotateZ(15deg) scale(1); } }
+@-webkit-keyframes ground { 0%, 65% { transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(0); } 75%, 90% { transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(1); } 100% { transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(0); } }
+@keyframes ground { 0%, 65% { transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(0); } 75%, 90% { transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(1); } 100% { transform: rotateX(90deg) rotateY(0deg) translate(-48px, -120px) translateZ(100px) scale(0); } }
+@-webkit-keyframes ground-shine { 0%, 70% { opacity: 0; } 75%, 87% { opacity: 0.2; } 100% { opacity: 0; } }
+@keyframes ground-shine { 0%, 70% { opacity: 0; } 75%, 87% { opacity: 0.2; } 100% { opacity: 0; } }
+@-webkit-keyframes mask { 0%, 65% { opacity: 0; } 66%, 100% { opacity: 1; } }
+@keyframes mask { 0%, 65% { opacity: 0; } 66%, 100% { opacity: 1; } }
+
+#productLoader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.95);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#productLoader.show {
+  display: flex;
+}

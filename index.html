@@ -1,0 +1,2167 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Promixa Life Sciences — Storefront</title>
+  <link rel="icon" type="image/png" href="promixa.png">
+  <link rel="shortcut icon" type="image/png" href="promixa.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Load modern fonts: Inter for UI, Montserrat for display, Orbitron for brand accent -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Montserrat:wght@600;700&family=Orbitron:wght@700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+
+  <!-- small override: keep hamburger out of header on desktop, show as fixed button on mobile -->
+  <style>
+    /* hide by default; existing stylesheet may define .hamburger elsewhere */
+    .hamburger {
+      display: none !important;
+    }
+
+    /* mobile: show fixed hamburger in the top-right (tap target) */
+    @media (max-width: 900px) {
+      .hamburger {
+        display: inline-flex !important;
+        position: fixed;
+        right: 12px;
+        top: 12px;
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        align-items: center;
+        justify-content: center;
+        z-index: 1300;
+        background: var(--card, #fff);
+        box-shadow: 0 8px 30px rgba(2, 6, 23, 0.08);
+        border: 0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: rgba(0, 0, 0, 0.06);
+      }
+    }
+
+    /* make header container full-bleed while keeping content centered via .header-inner */
+    .container.nav.full-bleed {
+      max-width: 100% !important;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      background: transparent;
+      /* preserve existing look */
+    }
+
+    .container.nav.full-bleed .header-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 10px 18px;
+      /* keep comfortable inner padding */
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+      box-sizing: border-box;
+      justify-content: space-between;
+      /* preserve original alignment: brand / search / nav */
+    }
+
+    /* ensure the inner items keep their existing sizes and flex behavior */
+    .container.nav.full-bleed .header-inner .brand {
+      flex: 0 0 auto;
+    }
+
+    .container.nav.full-bleed .header-inner .search {
+      flex: 1 1 480px;
+      max-width: 640px;
+    }
+
+    .container.nav.full-bleed .header-inner .nav-links {
+      flex: 0 0 auto;
+    }
+
+    /* keep mobile hamburger functional and visually consistent */
+    @media (max-width: 900px) {
+      .container.nav.full-bleed .header-inner {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .container.nav.full-bleed .header-inner .search {
+        display: none;
+      }
+
+      /* same behavior as before on small screens */
+      /* hamburger already shown via earlier rule; ensure it sits above the header */
+      .hamburger {
+        z-index: 1400;
+      }
+    }
+
+    /* Mobile nav overlay default (hidden) and visible state when body.nav-open */
+    #mobileNavOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 38, 58, 0.45);
+      z-index: 1350;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    /* nav appearance on mobile when menu is open — centered panel */
+    @media (max-width:900px) {
+
+      /* hide default nav, show when body.nav-open */
+      #siteNav {
+        display: none !important;
+      }
+
+      body.nav-open #mobileNavOverlay {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* center the opened menu panel and constrain width for balanced look */
+      body.nav-open #siteNav {
+        display: flex !important;
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        top: calc(var(--header-height) + 12px);
+        width: min(96%, 420px);
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 20px 48px rgba(2, 6, 23, 0.16);
+        z-index: 1400;
+        max-height: calc(100vh - (var(--header-height) + 48px));
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* make nav links easier to tap in mobile menu */
+      body.nav-open #siteNav a {
+        padding: 12px 14px;
+        border-radius: 8px;
+        display: block;
+        margin: 0;
+      }
+
+      /* ensure hamburger sits above overlay */
+      .hamburger {
+        z-index: 1450;
+      }
+    }
+
+    /* Product cards — scoped to #productGrid to avoid touching other cards */
+    #productGrid.grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    #productGrid .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 320px;
+      padding: 14px;
+      box-sizing: border-box;
+    }
+
+    #productGrid .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex: 0 0 auto;
+      display: block;
+    }
+
+    #productGrid .card> :not(img) {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* meta / actions */
+    #productGrid .card .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    #productGrid .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      max-height: 3.6em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width:900px) {
+      #productGrid .card {
+        min-height: auto;
+        padding: 12px;
+      }
+
+      #productGrid .card img {
+        height: 150px;
+      }
+    }
+
+    @media (max-width:640px) {
+      #productGrid.grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      #productGrid .card img {
+        height: 140px;
+      }
+
+      #productGrid .card .meta {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+    }
+
+    /* Ensure any Claude banner added by scripts is hidden/removed */
+    #claudeHaikuBanner {
+      display: none !important;
+    }
+
+    /* Mobile-only Track Order link shown inside hamburger nav */
+    .track-mobile {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .track-mobile {
+        display: inline-flex;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 600;
+        font-size: 15px;
+        border: 1px solid transparent;
+        background: transparent;
+        transition: all .14s ease;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .track-mobile:hover,
+      .track-mobile:focus {
+        background: rgba(160, 32, 240, 0.06);
+        color: var(--primary);
+        transform: translateY(-2px);
+        outline: none;
+      }
+    }
+
+    /* Checkout modal scroll effect */
+    .checkout-modal-header.scrolled {
+      box-shadow: 0 2px 12px rgba(160, 32, 240, 0.10);
+    }
+
+    .checkout-modal-footer.scrolled {
+      box-shadow: 0 -2px 12px rgba(160, 32, 240, 0.10);
+    }
+
+    .checkout-scroll-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 3px;
+      width: 0;
+      background: linear-gradient(90deg, var(--primary), var(--primary-600));
+      border-radius: 2px;
+      transition: width .2s;
+      z-index: 2;
+    }
+
+    /* Ensure checkout modal form is scrollable and shows scrollbar */
+    #checkoutModal form,
+    .checkout-modal-form {
+      max-height: 60vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) #e6eef8;
+    }
+
+    /* For Webkit browsers */
+    #checkoutModal form::-webkit-scrollbar,
+    .checkout-modal-form::-webkit-scrollbar {
+      width: 8px;
+      background: #e6eef8;
+      border-radius: 8px;
+    }
+
+    #checkoutModal form::-webkit-scrollbar-thumb,
+    .checkout-modal-form::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 8px;
+    }
+
+    /* Featured Products row: make cards and images larger but keep responsive */
+    #featuredProducts.featured-row {
+      /* ...existing code... */
+      gap: 22px;
+    }
+
+    #featuredProducts .featured-card {
+      min-width: 170px;
+      max-width: 220px;
+      padding: 18px 12px 14px 12px;
+      border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(160, 32, 240, 0.10);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: box-shadow .18s;
+    }
+
+    #featuredProducts .featured-card img {
+      width: 128px;
+      height: 128px;
+      max-width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(160, 32, 240, 0.10);
+      display: block;
+      margin: 0 auto 10px auto;
+      background: #f9fbff;
+    }
+
+    @media (max-width: 900px) {
+      #featuredProducts .featured-card {
+        min-width: 120px;
+        max-width: 100%;
+        padding: 12px 6px 10px 6px;
+      }
+
+      #featuredProducts .featured-card img {
+        width: 90px;
+        height: 90px;
+        margin-bottom: 8px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      #featuredProducts .featured-card {
+        min-width: 100px;
+        padding: 8px 2px 8px 2px;
+      }
+
+      #featuredProducts .featured-card img {
+        width: 70px;
+        height: 70px;
+      }
+    }
+
+    @media (min-width: 901px) {
+      main.container.hero-container {
+        padding-left: 32px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .search {
+        display: none;
+      }
+
+      .nav-links {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="container nav full-bleed">
+      <div class="header-inner">
+        <div class="brand">
+          <img src="promixa.png" alt="Promixa Life Sciences logo" class="logo-img">
+          <h1 class="brand-name">Promixa Life Sciences</h1>
+        </div>
+
+        <!-- Search (desktop shows inline, mobile stacks) -->
+        <form id="siteSearch" class="search" role="search" action="/search" method="get">
+          <label for="q" class="visually-hidden">Search products</label>
+          <input id="q" name="q" type="search" placeholder="Search products, e.g. " aria-label="Search products"
+            autocomplete="off">
+          <button type="submit" class="btn small">Search</button>
+
+          <!-- suggestions and no-results hint (populated by JS) -->
+          <div id="searchSuggestions" class="search-suggestions" aria-hidden="true"></div>
+          <div id="searchNoResults" class="search-no-results" role="status" aria-live="polite">No matching products on
+            this page. Press Enter to search the site.</div>
+        </form>
+
+        <!-- primary navigation (kept as-is for desktop; will be shown/hidden on mobile) -->
+        <nav id="siteNav" class="nav-links" role="navigation">
+          <a href="index.html">Home</a>
+          <a href="index.html">Products</a>
+          <a id="navCartCount" href="cart.html">Cart</a>
+          <!-- mobile-only track link (appears in hamburger menu) -->
+          <a href="trackorder.html" class="track-mobile">Track Order</a>
+        </nav>
+
+        <!-- Track Order trigger navigates to dedicated tracking page -->
+        <a id="trackOrderBtn" class="btn ghost" href="#" title="Track your order">Track Order</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Restore mobile hamburger button (outside header for mobile layout) -->
+  <button id="mobileHamburger" class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav">
+    &#9776;
+  </button>
+
+  <!-- Mobile search bar (visible only on mobile, below header) -->
+  <form id="mobileSiteSearch" class="search mobile-search" role="search" action="/search" method="get" style="display:none;">
+    <label for="mobile-q" class="visually-hidden">Search products</label>
+    <input id="mobile-q" name="q" type="search" placeholder="Search products, e.g. " aria-label="Search products"
+      autocomplete="off">
+    <button type="submit" class="btn small">Search</button>
+    <div id="mobileSearchSuggestions" class="search-suggestions" aria-hidden="true"></div>
+    <div id="mobileSearchNoResults" class="search-no-results" role="status" aria-live="polite">No matching products on
+      this page. Press Enter to search the site.</div>
+  </form>
+
+  <style>
+    /* Hide track button in header on mobile */
+    @media (max-width: 900px) {
+      #trackOrderBtn {
+        display: none !important;
+      }
+      #mobileSiteSearch.mobile-search {
+        display: flex !important;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto 10px auto;
+        padding: 10px 12px;
+        box-sizing: border-box;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(160,32,240,0.07);
+        align-items: center;
+        gap: 10px;
+        z-index: 1200;
+      }
+      #mobileSiteSearch .search-suggestions,
+      #mobileSiteSearch .search-no-results {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: 52px;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 12px rgba(160,32,240,0.08);
+        padding: 8px;
+        font-size: 14px;
+        z-index: 1201;
+      }
+    }
+    @media (min-width: 901px) {
+      #mobileSiteSearch.mobile-search {
+        display: none !important;
+      }
+    }
+  </style>
+  <!-- Mobile overlay to dim page and close nav when tapped -->
+  <div id="mobileNavOverlay" class="mobile-nav-overlay" aria-hidden="true"></div>
+
+  <main class="container hero-container">
+    <!-- New hero/banner -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="content-wrapper">
+          <div class="hero-banner" aria-live="polite">
+            <div class="slides" id="heroSlides">
+              <!-- populated by JS from admin banners -->
+            </div>
+
+            <button class="slide-nav prev" aria-label="Previous slide">&larr;</button>
+            <button class="slide-nav next" aria-label="Next slide">&rarr;</button>
+
+            <div class="slide-dots" role="tablist" aria-label="Slide navigation" id="slideDots">
+              <!-- populated by JS -->
+            </div>
+          </div>
+
+          <div class="hero-text">
+            <h2>Reliable healthcare, delivered with care</h2>
+            <p>Browse clinically trusted products for home and clinic. Fast shipping and quality assurance.</p>
+            <div class="hero-ctas">
+              <a class="btn" href="#productGrid">Shop Products</a>
+            </div>
+          </div>
+
+          <!-- featured products strip -->
+          <div class="featured-wrap">
+            <h3 class="small-muted" style="margin:0 0 8px 8px">Featured Products</h3>
+            <div id="featuredProducts" class="featured-row">
+              <!-- populated by assets/script.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-header" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 0 18px 0;">
+      <h2 class="h-title" style="margin:0 auto;text-align:center;font-size:2.1rem;font-weight:800;letter-spacing:-0.01em;">Featured Products</h2>
+      <div class="small-muted" style="margin-top:10px;text-align:center;max-width:520px;">Quality healthcare products for home and clinic</div>
+    </div>
+
+    <div id="productGrid" class="grid">
+      <!-- products will be injected here by assets/script.js -->
+    </div>
+
+    <!-- Checkout Button (Call-to-Action) -->
+    <div style="text-align:center;margin:32px 0;padding:20px">
+      <button id="checkoutButton" class="btn" style="font-size:16px;padding:15px 32px;background:linear-gradient(90deg,var(--primary),var(--primary-600));box-shadow:0 12px 32px rgba(160,32,240,0.2)">
+        <span style="font-weight:700">🛒 Proceed to Checkout</span>
+      </button>
+    </div>
+
+    <!-- Checkout Modal Dialog (Professional) -->
+    <dialog id="checkoutModal" style="
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: rgba(3,18,30,0.5);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      animation: modalBackdropIn 0.3s ease;
+    ">
+      <div style="
+        width: 100%;
+        max-width: 900px;
+        background: #fff;
+        border-radius: 20px;
+        padding: 0;
+        box-shadow: 0 30px 80px rgba(160,32,240,0.2);
+        box-sizing: border-box;
+        max-height: 90vh;
+        overflow: auto;
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        grid-template-rows: auto 1fr;
+        gap: 0;
+        animation: modalSlideUp 0.4s cubic-bezier(.2,.9,.3,1);
+      ">
+        
+        <!-- Header spans both columns -->
+        <div style="
+          grid-column: 1/-1;
+          padding: 28px 28px 16px;
+          border-bottom: 1px solid rgba(160,32,240,0.06);
+          background: linear-gradient(135deg,rgba(160,32,240,0.04),rgba(120,46,200,0.02));
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        ">
+          <div>
+            <h2 style="margin:0;font-size:26px;font-weight:800;color:#042238;font-family:'Montserrat',sans-serif">Secure Checkout</h2>
+            <div style="font-size:13px;color:#596074;margin-top:6px">✓ Safe & Fast Checkout</div>
+          </div>
+          <button id="closeCheckoutModal" style="
+            background: transparent;
+            border: 0;
+            font-size: 32px;
+            cursor: pointer;
+            color: #596074;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            transition: all .2s ease;
+            flex-shrink: 0;
+          " onmouseover="this.style.background='rgba(160,32,240,0.08)';this.style.color='var(--primary)'" onmouseout="this.style.background='transparent';this.style.color='#596074'">&times;</button>
+        </div>
+
+        <!-- Left: Form -->
+        <form id="checkoutForm" style="
+          padding: 28px;
+          display: flex;
+          flex-direction: column;
+          gap: 22px;
+          box-sizing: border-box;
+          background: #f9fbff;
+        ">
+          
+          <!-- Shipping Info -->
+          <div>
+            <div style="font-weight:700;font-size:12px;color:var(--primary);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px">📍 Shipping Information</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div>
+                <label style="display:block;font-weight:600;font-size:14px;margin-bottom:8px;color:#042238">Full Name *</label>
+                <input type="text" name="customerName" placeholder="John Doe" required style="width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #e6eef8;font-size:14px;box-sizing:border-box;font-family:inherit;transition:all .2s ease;background:#fff" onfocus="this.style.borderColor='var(--primary)';this.style.boxShadow='0 0 0 4px rgba(160,32,240,0.08)';this.style.background='#fafbff'" onblur="this.style.borderColor='#e6eef8';this.style.boxShadow='none';this.style.background='#fff'">
+              </div>
+              <div>
+                <label style="display:block;font-weight:600;font-size:14px;margin-bottom:8px;color:#042238">Phone Number *</label>
+                <input type="tel" name="customerPhone" placeholder="+1 (234) 567-890" required style="width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #e6eef8;font-size:14px;box-sizing:border-box;font-family:inherit;transition:all .2s ease;background:#fff" onfocus="this.style.borderColor='var(--primary)';this.style.boxShadow='0 0 0 4px rgba(160,32,240,0.08)';this.style.background='#fafbff'" onblur="this.style.borderColor='#e6eef8';this.style.boxShadow='none';this.style.background='#fff'">
+              </div>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label style="display:block;font-weight:600;font-size:14px;margin-bottom:8px;color:#042238">✉️ Email Address *</label>
+            <input type="email" name="customerEmail" placeholder="john@example.com" required style="width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #e6eef8;font-size:14px;box-sizing:border-box;font-family:inherit;transition:all .2s ease;background:#fff" onfocus="this.style.borderColor='var(--primary)';this.style.boxShadow='0 0 0 4px rgba(160,32,240,0.08)';this.style.background='#fafbff'" onblur="this.style.borderColor='#e6eef8';this.style.boxShadow='none';this.style.background='#fff'">
+          </div>
+
+          <!-- Address -->
+          <div>
+            <label style="display:block;font-weight:600;font-size:14px;margin-bottom:8px;color:#042238">📦 Delivery Address *</label>
+            <textarea name="customerAddress" placeholder="123 Main Street, Apt 4B..." rows="3" required style="width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #e6eef8;font-size:14px;box-sizing:border-box;font-family:inherit;resize:vertical;transition:all .2s ease;background:#fff" onfocus="this.style.borderColor='var(--primary)';this.style.boxShadow='0 0 0 4px rgba(160,32,240,0.08)';this.style.background='#fafbff'" onblur="this.style.borderColor='#e6eef8';this.style.boxShadow='none';this.style.background='#fff'"></textarea>
+          </div>
+
+          <!-- Buttons -->
+          <div style="display:flex;gap:12px;margin-top:8px;padding-top:14px;border-top:1px solid rgba(160,32,240,0.06)">
+            <button type="submit" style="flex:1;padding:15px;background:linear-gradient(90deg,var(--primary),var(--primary-600));color:#fff;border:0;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;transition:all .2s ease;box-shadow:0 10px 28px rgba(160,32,240,0.15)" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 14px 36px rgba(160,32,240,0.22)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 10px 28px rgba(160,32,240,0.15)'">✓ Complete Purchase</button>
+            <button type="button" id="cancelCheckoutModal" style="flex:1;padding:15px;background:transparent;color:var(--primary);border:1.5px solid #e6eef8;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;transition:all .2s ease" onmouseover="this.style.borderColor='var(--primary)';this.style.background='rgba(160,32,240,0.04)'" onmouseout="this.style.borderColor='#e6eef8';this.style.background='transparent'">Cancel</button>
+          </div>
+        </form>
+
+        <!-- Right: Order Summary Sidebar -->
+        <aside style="
+          padding: 28px;
+          background: linear-gradient(135deg,rgba(160,32,240,0.02),rgba(120,46,200,0.01));
+          border-left: 1px solid rgba(160,32,240,0.08);
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+          box-sizing: border-box;
+          grid-row: 2;
+        ">
+          <div>
+            <div style="font-weight:700;font-size:12px;color:var(--primary);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px">🛍️ Order Summary</div>
+            <div style="background:#fff;border-radius:14px;padding:16px;border:1px solid rgba(160,32,240,0.06);box-shadow:0 8px 20px rgba(160,32,240,0.04)">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(160,32,240,0.06)">
+                <span style="color:#596074;font-size:14px">Items:</span>
+                <strong style="color:#042238;font-size:15px"><span id="summaryItems">0</span></strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px">
+                <span style="color:#596074;font-size:14px">Subtotal:</span>
+                <strong style="color:#0a2a46;font-size:15px">PKR <span id="summarySubtotal">0.00</span></strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Amount -->
+          <div style="background:linear-gradient(135deg,rgba(160,32,240,0.08),rgba(120,46,200,0.04));border-radius:14px;padding:18px;border:1px solid rgba(160,32,240,0.12)">
+            <div style="font-size:13px;color:#596074;margin-bottom:8px">💰 Total Amount</div>
+            <div style="font-size:28px;font-weight:800;color:var(--primary);font-family:'Montserrat',sans-serif">PKR <span id="summaryTotal">0.00</span></div>
+          </div>
+
+          <!-- Trust Badges -->
+          <div style="display:flex;justify-content:space-around;padding:16px;background:#fff;border-radius:12px;border:1px solid rgba(160,32,240,0.06)">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#596074">
+              <div style="font-size:20px">🔒</div>
+              <span style="font-weight:600">Secure</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#596074">
+              <div style="font-size:20px">✓</div>
+              <span style="font-weight:600">Verified</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#596074">
+              <div style="font-size:20px">⚡</div>
+              <span style="font-weight:600">Fast</span>
+            </div>
+          </div>
+
+          <!-- Promixa Branding -->
+          <div style="text-align:center;padding-top:12px;border-top:1px solid rgba(160,32,240,0.06)">
+            <div style="font-size:11px;color:#596074">Secured by</div>
+            <div style="font-weight:700;color:var(--primary);font-size:13px;font-family:'Montserrat',sans-serif">Promixa Life Sciences</div>
+          </div>
+        </aside>
+      </div>
+    </dialog>
+
+    <!-- Modal animations -->
+    <style>
+      @keyframes modalBackdropIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes modalSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.98);
+          filter: blur(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+          filter: blur(0);
+        }
+      }
+      @media (max-width: 900px) {
+        #checkoutModal > div {
+          grid-template-columns: 1fr !important;
+          grid-template-rows: auto 1fr auto !important;
+        }
+        #checkoutModal aside {
+          grid-column: 1 !important;
+          border-left: none !important;
+          border-top: 1px solid rgba(160,32,240,0.06) !important;
+          padding: 18px !important;
+        }
+        #checkoutModal form {
+          padding: 18px !important;
+        }
+      }
+      @media (max-width: 640px) {
+        #checkoutModal > div {
+          border-radius: 16px !important;
+          box-shadow: 0 20px 60px rgba(160,32,240,0.15) !important;
+        }
+        #checkoutModal > div > div:first-child {
+          padding: 16px 16px 12px !important;
+        }
+        #checkoutModal > div > div:first-child h2 {
+          font-size: 20px !important;
+        }
+        #checkoutModal form {
+          gap: 16px !important;
+          padding: 16px !important;
+        }
+        #checkoutModal aside {
+          gap: 16px !important;
+          padding: 16px !important;
+        }
+      }
+    </style>
+    
+  </main>
+
+  <!-- Banner carousel script: load from admin localStorage and render slides -->
+  <script>
+    (function() {
+      const slidesContainer = document.getElementById('heroSlides');
+      const dotsContainer = document.getElementById('slideDots');
+      const prevBtn = document.querySelector('.slide-nav.prev');
+      const nextBtn = document.querySelector('.slide-nav.next');
+
+      let currentSlide = 0;
+      let slides = [];
+
+      // Load banners from admin storage
+      function loadBanners() {
+        try {
+          const stored = JSON.parse(localStorage.getItem('promixa_banners_admin') || '[]');
+          return Array.isArray(stored) ? stored : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      // Render slides into DOM
+      function renderSlides() {
+        slides = loadBanners();
+        
+        // If no banners from admin, use default fallback
+        if (slides.length === 0) {
+          slides = [
+            { id: 'default_1', type: 'image', url: 'banner2.jpg', caption: 'Banner 1' },
+            { id: 'default_2', type: 'image', url: 'banner3.jpg', caption: 'Banner 2' }
+          ];
+        }
+
+        slidesContainer.innerHTML = '';
+        dotsContainer.innerHTML = '';
+
+        slides.forEach((slide, index) => {
+          // Create picture/img element
+          const picture = document.createElement('picture');
+          picture.className = 'slide';
+          picture.dataset.index = index;
+          picture.dataset.active = index === 0 ? 'true' : 'false';
+
+          if (slide.type === 'video') {
+            // Video slide
+            const video = document.createElement('video');
+            video.className = 'hero-image';
+            video.src = slide.url;
+            video.autoplay = true;
+            video.muted = true;
+            video.loop = true;
+            video.style.width = '100%';
+            video.style.height = 'auto';
+            video.alt = slide.caption || 'Banner video';
+            picture.appendChild(video);
+          } else {
+            // Image slide
+            const source = document.createElement('source');
+            source.srcset = slide.url;
+            source.type = 'image/jpeg';
+            picture.appendChild(source);
+
+            const img = document.createElement('img');
+            img.className = 'hero-image';
+            img.src = slide.url;
+            img.alt = slide.caption || 'Banner image';
+            img.loading = 'lazy';
+            img.onerror = function() {
+              this.onerror = null;
+              this.src = 'images/placeholder.jpg';
+            };
+            picture.appendChild(img);
+          }
+
+          slidesContainer.appendChild(picture);
+
+          // Create dot button
+          const dot = document.createElement('button');
+          dot.className = 'dot' + (index === 0 ? ' active' : '');
+          dot.dataset.index = index;
+          dot.role = 'tab';
+          dot.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+          dot.addEventListener('click', () => goToSlide(index));
+          dotsContainer.appendChild(dot);
+        });
+
+        updateSlideDisplay();
+      }
+
+      // Show specific slide
+      function goToSlide(index) {
+        if (index < 0) currentSlide = slides.length - 1;
+        else if (index >= slides.length) currentSlide = 0;
+        else currentSlide = index;
+        updateSlideDisplay();
+      }
+
+      // Update active states
+      function updateSlideDisplay() {
+        slidesContainer.querySelectorAll('.slide').forEach((slide, idx) => {
+          slide.dataset.active = idx === currentSlide ? 'true' : 'false';
+          slide.style.display = idx === currentSlide ? 'block' : 'none';
+        });
+
+        dotsContainer.querySelectorAll('.dot').forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === currentSlide);
+          dot.setAttribute('aria-selected', idx === currentSlide ? 'true' : 'false');
+        });
+      }
+
+      // Navigation buttons
+      prevBtn?.addEventListener('click', () => goToSlide(currentSlide - 1));
+      nextBtn?.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+      // Auto-rotate slides every 5 seconds
+      setInterval(() => {
+        if (slides.length > 1) {
+          goToSlide(currentSlide + 1);
+        }
+      }, 5000);
+
+      // Listen for admin banner updates from other tabs/windows
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === 'promixa_banners_admin' || ev.key === 'promixa_banners_last_save') {
+          renderSlides();
+        }
+      });
+
+      // Listen for custom event from admin panel (same tab)
+      window.addEventListener('promixa:banners-updated', (ev) => {
+        renderSlides();
+      });
+
+      // Initial render on page load
+      document.addEventListener('DOMContentLoaded', renderSlides);
+      
+      // Also render immediately if DOM is already ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderSlides);
+      } else {
+        renderSlides();
+      }
+    })();
+  </script>
+
+  <!-- Add CSS for slide display (if not already present) -->
+  <style>
+    .slide {
+      display: none;
+    }
+
+    .slide[data-active="true"] {
+      display: block;
+    }
+
+    .hero-image {
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .slide-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.7);
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+      z-index: 10;
+    }
+
+    .slide-nav:hover {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .slide-nav.prev {
+      left: 12px;
+    }
+
+    .slide-nav.next {
+      right: 12px;
+    }
+
+    .slide-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .dot.active {
+      background: #fff;
+    }
+
+    .dot:hover {
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    @media (max-width: 640px) {
+      .slide-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+      }
+
+      .slide-nav.prev {
+        left: 8px;
+      }
+
+      .slide-nav.next {
+        right: 8px;
+      }
+
+      .slide-dots {
+        bottom: 8px;
+        gap: 6px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+      }
+    }
+  </style>
+  <footer class="footer">
+    <div class="container footer-grid" style="gap:18px;align-items:start">
+      <div class="footer-column" style="min-width:240px">
+        <div class="brand" style="gap:10px;align-items:flex-start">
+          <img src="promixa.png" alt="Promixa Life Sciences"
+            style="height:44px;width:44px;object-fit:contain;border-radius:6px">
+          <div>
+            <h3 style="margin:0;color:var(--primary);font-size:16px">Promixa Life Sciences</h3>
+            <div class="small-muted" style="margin-top:6px;font-size:13px">Trusted healthcare products for home and
+              clinic.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-column" style="min-width:160px">
+        <h4 style="margin-bottom:8px">Quick Links</h4>
+        <ul class="footer-links" style="margin:0;padding:0">
+          <li style="margin:6px 0"><a href="index.html">Home</a></li>
+          <li style="margin:6px 0"><a href="index.html">Products</a></li>
+          <li style="margin:6px 0"><a href="cart.html">Cart</a></li>
+          <li style="margin:6px 0"><a href="admin.html">Admin</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column" style="min-width:220px">
+        <h4 style="margin-bottom:8px">Details</h4>
+        <p class="small-muted" style="margin:0 0 8px 0;line-height:1.4">
+          Promixa Life Sciences<br>
+          123 Health Ave, Suite 200<br>
+          Cityville, ST 12345
+        </p>
+        <p class="small-muted" style="margin:4px 0"><strong>Phone:</strong> <a href="tel:+1234567890">+1 (234)
+            567-890</a></p>
+        <p class="small-muted" style="margin:4px 0"><strong>Email:</strong> <a
+            href="mailto:support@promixa.example">support@promixa.example</a></p>
+      </div>
+
+      <div class="footer-column footer-contact" style="min-width:180px">
+        <h4 style="margin-bottom:8px">Support</h4>
+        <ul class="footer-links" style="margin:0;padding:0">
+          <li style="margin:6px 0"><a href="shipping.html">Shipping & Delivery</a></li>
+          <li style="margin:6px 0"><a href="returns.html">Returns & Exchanges</a></li>
+          <li style="margin:6px 0"><a href="faq.html">FAQs</a></li>
+        </ul>
+
+        <div style="margin-top:12px">
+          <div class="small-muted" style="margin-bottom:6px">Follow us</div>
+          <div class="social-icons" aria-hidden="true" style="display:flex;gap:8px">
+            <a href="#" class="social" title="Twitter">T</a>
+            <a href="#" class="social" title="Facebook">f</a>
+            <a href="#" class="social" title="LinkedIn">in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div class="small-muted">© Promixa Life Sciences — All rights reserved.</div>
+        <div class="small-muted">
+          <a href="terms.html">Terms &amp; Conditions</a> • Site map • Accessibility • Cookie preferences
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/script.js"></script>
+
+  <!-- Checkout modal: scroll effect (adds sticky header/footer shadow + progress bar) -->
+  <script>
+    (function () {
+      function initCheckoutScroll(overlay) {
+        if (!overlay) return;
+        const modal = overlay.querySelector('.modal');
+        if (!modal) return;
+        // ensure modal body exists (try common selectors)
+        const body = modal.querySelector('.modal-body') || modal.querySelector('.checkout-form') || modal.querySelector('.form');
+        const header = modal.querySelector('.modal-header');
+        const footer = modal.querySelector('.modal-footer');
+
+        // create progress element once
+        if (header && !header.querySelector('.scroll-progress')) {
+          const prog = document.createElement('div');
+          prog.className = 'scroll-progress';
+          header.style.position = header.style.position || 'sticky';
+          header.appendChild(prog);
+        }
+
+        const progressEl = header ? header.querySelector('.scroll-progress') : null;
+
+        function onScroll() {
+          if (!body) return;
+          const max = body.scrollHeight - body.clientHeight;
+          const sc = Math.max(0, Math.min(1, (body.scrollTop || 0) / (max || 1)));
+          if (progressEl) progressEl.style.width = (sc * 100) + '%';
+          // toggle scrolled state for shadows
+          if (body.scrollTop > 8) modal.classList.add('scrolled'); else modal.classList.remove('scrolled');
+        }
+
+        // attach handlers
+        if (body) {
+          body.addEventListener('scroll', onScroll, { passive: true });
+          // update on resize / content changes
+          window.addEventListener('resize', onScroll);
+          // run once to set initial state
+          setTimeout(onScroll, 120);
+        }
+      }
+
+      // initialize if overlay exists now
+      document.addEventListener('DOMContentLoaded', function () {
+        const overlay = document.getElementById('checkoutModalOverlay');
+        initCheckoutScroll(overlay);
+        // observe for dynamic insertion of modal overlay (defensive)
+        const mo = new MutationObserver((mutations) => {
+          for (const m of mutations) {
+            for (const n of m.addedNodes) {
+              if (!(n instanceof HTMLElement)) continue;
+              if (n.id === 'checkoutModalOverlay') initCheckoutScroll(n);
+              else {
+                const found = n.querySelector && n.querySelector('#checkoutModalOverlay');
+                if (found) initCheckoutScroll(found);
+              }
+            }
+          }
+        });
+        mo.observe(document.body, { childList: true, subtree: true });
+      });
+    })();
+  </script>
+
+  <!-- Mobile menu toggle script -->
+  <script>
+    (function () {
+      const btn = document.getElementById('mobileHamburger');
+      const nav = document.getElementById('siteNav');
+      const overlay = document.getElementById('mobileNavOverlay');
+
+      function closeMenu() {
+        document.body.classList.remove('nav-open');
+        btn.setAttribute('aria-expanded', 'false');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+      function openMenu() {
+        document.body.classList.add('nav-open');
+        btn.setAttribute('aria-expanded', 'true');
+        overlay.setAttribute('aria-hidden', 'false');
+      }
+
+      btn.addEventListener('click', (e) => {
+        const open = document.body.classList.toggle('nav-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+      });
+
+      overlay.addEventListener('click', closeMenu);
+
+      // close menu when a nav link is clicked (mobile)
+      nav.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+          if (window.innerWidth <= 900) closeMenu();
+        });
+      });
+
+      // ensure proper state on resize
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 900) {
+          // make sure nav visible on desktop
+          document.body.classList.remove('nav-open');
+          btn.setAttribute('aria-expanded', 'false');
+          overlay.setAttribute('aria-hidden', 'true');
+        }
+      });
+    })();
+  </script>
+
+  <!-- Search functionality: live suggestions + in-page filtering -->
+  <script>
+    (function () {
+      const form = document.getElementById('siteSearch');
+      const input = document.getElementById('q');
+      const suggestionsEl = document.getElementById('searchSuggestions');
+      const noResultsEl = document.getElementById('searchNoResults');
+      const productGrid = document.getElementById('productGrid');
+      const featuredRow = document.getElementById('featuredProducts');
+
+      let index = []; // {title, el, type}
+      let focusedSuggestion = -1;
+
+      // build index from current DOM (featured + grid). Called initially and when DOM changes.
+      function buildIndex() {
+        index = [];
+        // featured items (if any)
+        if (featuredRow) {
+          featuredRow.querySelectorAll('.featured-card').forEach(el => {
+            const titleEl = el.querySelector('.finfo h4');
+            const title = titleEl ? titleEl.textContent.trim() : el.textContent.trim();
+            if (title) index.push({ title, el, type: 'featured' });
+          });
+        }
+        // product grid cards
+        if (productGrid) {
+          productGrid.querySelectorAll('.card').forEach(el => {
+            const titleEl = el.querySelector('h3');
+            const title = titleEl ? titleEl.textContent.trim() : el.textContent.trim();
+            if (title) index.push({ title, el, type: 'card' });
+          });
+        }
+      }
+
+      // try to build index now and also after a short delay (external scripts may populate)
+      buildIndex();
+      setTimeout(buildIndex, 800);
+      // observe product containers so index updates when async data loads
+      const observer = new MutationObserver((mutations) => {
+        buildIndex();
+      });
+      if (productGrid) observer.observe(productGrid, { childList: true, subtree: true });
+      if (featuredRow) observer.observe(featuredRow, { childList: true, subtree: true });
+
+      // helper: normalized contains
+      function matchesText(text, query) {
+        return text.toLowerCase().indexOf(query.toLowerCase()) !== -1;
+      }
+
+      // render suggestion list (max 6)
+      function showSuggestions(q) {
+        suggestionsEl.innerHTML = '';
+        focusedSuggestion = -1;
+        if (!q || q.trim().length < 1) {
+          suggestionsEl.classList.remove('open');
+          suggestionsEl.setAttribute('aria-hidden', 'true');
+          noResultsEl.classList.remove('show');
+          return;
+        }
+        const matches = index.filter(item => matchesText(item.title, q)).slice(0, 6);
+        if (matches.length === 0) {
+          suggestionsEl.classList.remove('open');
+          suggestionsEl.setAttribute('aria-hidden', 'true');
+          noResultsEl.classList.add('show');
+          return;
+        }
+        noResultsEl.classList.remove('show');
+        matches.forEach((m, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = m.title;
+          btn.setAttribute('data-type', m.type);
+          btn.setAttribute('data-index', i);
+          btn.addEventListener('click', () => {
+            performSearch(m.title);
+          });
+          suggestionsEl.appendChild(btn);
+        });
+        suggestionsEl.classList.add('open');
+        suggestionsEl.setAttribute('aria-hidden', 'false');
+      }
+
+      // perform search: filter on-page grid; if nothing matches, fallback to site search
+      function performSearch(q) {
+        const trimmed = (q || '').trim();
+        if (!trimmed) return;
+        let found = false;
+        const lower = trimmed.toLowerCase();
+
+        if (productGrid) {
+          productGrid.querySelectorAll('.card').forEach(card => {
+            const text = card.textContent || '';
+            const show = text.toLowerCase().indexOf(lower) !== -1;
+            card.style.display = show ? '' : 'none';
+            if (show) found = true;
+          });
+        }
+        if (featuredRow) {
+          featuredRow.querySelectorAll('.featured-card').forEach(card => {
+            const text = card.textContent || '';
+            const show = text.toLowerCase().indexOf(lower) !== -1;
+            card.style.display = show ? '' : 'none';
+            if (show) found = true;
+          });
+        }
+
+        // if no on-page match, redirect to server search
+        if (!found) {
+          // show hint, keep suggestions closed
+          suggestionsEl.classList.remove('open');
+          suggestionsEl.setAttribute('aria-hidden', 'true');
+          noResultsEl.classList.add('show');
+          // Let user press Enter to go to site search; we also update the form action with query and submit
+          // (do not auto-redirect immediately to avoid surprising user)
+          return;
+        }
+
+        // if found, bring product area into view
+        if (productGrid) productGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        suggestionsEl.classList.remove('open');
+        suggestionsEl.setAttribute('aria-hidden', 'true');
+        noResultsEl.classList.remove('show');
+      }
+
+      // form submit: if on-page matches exist keep filtered view, otherwise go to /search?q=...
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const q = input.value.trim();
+        if (!q) {
+          input.focus();
+          return;
+        }
+        // attempt in-page search
+        performSearch(q);
+
+        // if there are no visible cards after filtering, navigate to site-level search
+        const anyVisibleCard = (productGrid && productGrid.querySelector('.card:not([style*="display: none"])')) ||
+          (featuredRow && featuredRow.querySelector('.featured-card:not([style*="display: none"])'));
+        if (!anyVisibleCard) {
+          // navigate to server-side search results
+          const url = new URL(form.action || window.location.origin + '/search', window.location.origin);
+          url.searchParams.set(input.name || 'q', q);
+          window.location.href = url.toString();
+        }
+      });
+
+      // input handler -> suggestions
+      input.addEventListener('input', (e) => {
+        showSuggestions(e.target.value || '');
+      });
+
+      // keyboard nav for suggestions (ArrowUp/Down, Enter, Escape)
+      input.addEventListener('keydown', (e) => {
+        const items = suggestionsEl.querySelectorAll('button');
+        if (!items.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          focusedSuggestion = Math.min(focusedSuggestion + 1, items.length - 1);
+          items.forEach((it, idx) => it.setAttribute('aria-selected', idx === focusedSuggestion ? 'true' : 'false'));
+          items[focusedSuggestion].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          focusedSuggestion = Math.max(focusedSuggestion - 1, 0);
+          items.forEach((it, idx) => it.setAttribute('aria-selected', idx === focusedSuggestion ? 'true' : 'false'));
+          items[focusedSuggestion].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter') {
+          if (focusedSuggestion >= 0 && items[focusedSuggestion]) {
+            e.preventDefault();
+            items[focusedSuggestion].click();
+          }
+        } else if (e.key === 'Escape') {
+          suggestionsEl.classList.remove('open');
+          suggestionsEl.setAttribute('aria-hidden', 'true');
+          noResultsEl.classList.remove('show');
+        }
+      });
+
+      // close suggestions when clicking outside
+      document.addEventListener('click', (ev) => {
+        if (!form.contains(ev.target)) {
+          suggestionsEl.classList.remove('open');
+          suggestionsEl.setAttribute('aria-hidden', 'true');
+        }
+      });
+
+    })();
+  </script>
+
+  <!-- Defensive removal of any Claude banner added by other scripts. -->
+  <script>
+    (function () {
+      function removeClaudeBanner() {
+        try {
+          const b = document.getElementById('claudeHaikuBanner');
+          if (b && b.parentNode) b.parentNode.removeChild(b);
+        } catch (e) { /* ignore */ }
+      }
+      // remove now if present
+      document.addEventListener('DOMContentLoaded', removeClaudeBanner);
+      // also observe DOM mutations (in case script adds banner later)
+      const mo = new MutationObserver(removeClaudeBanner);
+      mo.observe(document.documentElement || document.body, { childList: true, subtree: true });
+      // listen for storage events that may trigger banner creation and remove if it appears
+      window.addEventListener('storage', function () { setTimeout(removeClaudeBanner, 20); });
+    })();
+  </script>
+
+  <script>
+    (async function () {
+      // debounce helper
+      function debounce(fn, delay) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), delay); }; }
+
+      async function loadMergedProducts() {
+        // load base products
+        let base = [];
+        try { const r = await fetch('products.json'); if (r.ok) base = await r.json(); } catch (e) { base = []; }
+        // admin overrides/additions
+        let admin = [];
+        try { admin = JSON.parse(localStorage.getItem('promixa_products_admin') || '[]') || []; } catch (e) { admin = []; }
+        // deletions
+        let deleted = [];
+        try { deleted = JSON.parse(localStorage.getItem('promixa_deleted') || '[]') || []; } catch (e) { deleted = []; }
+        // build map
+        const map = new Map((base || []).map(p => [p.id, Object.assign({}, p)]));
+        (admin || []).forEach(a => map.set(a.id, Object.assign({}, a)));
+        // remove deleted markers
+        (deleted || []).forEach(id => map.delete(id));
+        return map; // Map of id => product
+      }
+
+      function getCardId(card) {
+        if (!card) return null;
+        if (card.dataset && card.dataset.id) return card.dataset.id;
+        if (card.getAttribute && card.getAttribute('data-id')) return card.getAttribute('data-id');
+        // try anchor href patterns
+        const a = card.querySelector && card.querySelector('a[href]');
+        if (a) {
+          const h = a.getAttribute('href') || '';
+          const m = h.match(/\/product\/([^\/?#]+)/);
+          if (m) return m[1];
+        }
+        // fallback: match by title text
+        const h3 = card.querySelector && card.querySelector('h3');
+        if (h3) {
+          const t = h3.textContent.trim();
+          return { title: t }; // signal fallback by returning object
+        }
+        return null;
+      }
+
+      async function syncStockVisibility() {
+        try {
+          const productsMap = await loadMergedProducts();
+          const grid = document.getElementById('productGrid');
+          if (!grid) return;
+          const cards = Array.from(grid.querySelectorAll('.card'));
+          cards.forEach(card => {
+            const idOrObj = getCardId(card);
+            let hide = false;
+            if (!idOrObj) { /* can't identify - leave as-is */ card.style.display = ''; return; }
+            if (typeof idOrObj === 'object') { // fallback by title
+              const title = idOrObj.title;
+              let matched = null;
+              for (const [id, p] of productsMap) {
+                if ((p.name || '').trim() === title) { matched = p; break; }
+              }
+              if (matched) {
+                const stock = Number(matched.stock || 0);
+                hide = stock <= 0;
+              } else {
+                // can't match, do not hide
+                hide = false;
+              }
+            } else {
+              const p = productsMap.get(idOrObj);
+              if (p) {
+                const stock = Number(p.stock || 0);
+                hide = stock <= 0;
+              } else {
+                // product not found (deleted), hide as safety
+                hide = true;
+              }
+            }
+            if (hide) {
+              card.style.display = 'none';
+              card.setAttribute('aria-hidden', 'true');
+            } else {
+              card.style.display = '';
+              card.removeAttribute('aria-hidden');
+            }
+          });
+
+          // Also update featured strip: remove featured items that are out-of-stock
+          const featuredRow = document.getElementById('featuredProducts');
+          if (featuredRow) {
+            const feats = Array.from(featuredRow.querySelectorAll('.featured-card'));
+            feats.forEach(fc => {
+              const id = fc.dataset && fc.dataset.id ? fc.dataset.id : null;
+              let oos = false;
+              if (id) {
+                const p = productsMap.get(id);
+                if (!p || Number(p.stock || 0) <= 0) oos = true;
+              } else {
+                // fallback: if title present and cannot match, do nothing
+                const titleEl = fc.querySelector && fc.querySelector('.finfo h4');
+                const title = titleEl ? titleEl.textContent.trim() : null;
+                if (title) {
+                  let matched = null;
+                  for (const [pid, prod] of productsMap) { if ((prod.name || '').trim() === title) { matched = prod; break; } }
+                  if (matched && Number(matched.stock || 0) <= 0) oos = true;
+                }
+              }
+              if (oos) fc.style.display = 'none'; else fc.style.display = '';
+            });
+          }
+        } catch (e) {
+          // defensive: log but do not break UI
+          console.warn('syncStockVisibility error', e);
+        }
+      }
+
+      const debouncedSync = debounce(syncStockVisibility, 150);
+
+      // observe productGrid for dynamic inserts
+      function observeGrid() {
+        const grid = document.getElementById('productGrid');
+        if (!grid) return;
+        const mo = new MutationObserver(() => debouncedSync());
+        mo.observe(grid, { childList: true, subtree: true });
+      }
+
+      // listen for admin edits via storage and custom event
+      window.addEventListener('storage', (ev) => {
+        if (!ev.key) return;
+        if (['promixa_products_admin', 'promixa_deleted', 'promixa_last_update'].includes(ev.key)) {
+          debouncedSync();
+        }
+      });
+      window.addEventListener('promixa:product-update', (ev) => { debouncedSync(); });
+      window.addEventListener('promixa:stock-changed', (ev) => { debouncedSync(); });
+
+      // initial run after page load and observe
+      document.addEventListener('DOMContentLoaded', () => {
+        // allow other scripts to populate product grid first
+        setTimeout(() => { syncStockVisibility(); observeGrid(); }, 500);
+        // run again a bit later for late-loaded content
+        setTimeout(syncStockVisibility, 2000);
+      });
+
+    })();
+  </script>
+
+  <!-- Order tracker UI behavior -->
+  <script>
+    (function () {
+      const trackBtn = document.getElementById('trackOrderBtn');
+      const tracker = document.getElementById('orderTracker');
+      const form = document.getElementById('orderTrackForm');
+      const input = document.getElementById('orderIdInput');
+      const closeBtn = document.getElementById('orderTrackerClose');
+
+      function openTracker() {
+        tracker.classList.add('open');
+        tracker.setAttribute('aria-hidden', 'false');
+        trackBtn.setAttribute('aria-expanded', 'true');
+        // autofocus input slightly delayed to allow opening animation/layout
+        setTimeout(() => input.focus(), 60);
+        // place a click-catcher to close when clicking outside
+        document.addEventListener('click', outsideHandler);
+        document.addEventListener('keydown', escHandler);
+      }
+      function closeTracker() {
+        tracker.classList.remove('open');
+        tracker.setAttribute('aria-hidden', 'true');
+        trackBtn.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('click', outsideHandler);
+        document.removeEventListener('keydown', escHandler);
+      }
+      function outsideHandler(e) {
+        const withinHeader = document.querySelector('.header-inner').contains(e.target);
+        if (!withinHeader && tracker.classList.contains('open')) {
+          closeTracker();
+        }
+      }
+      function escHandler(e) {
+        if (e.key === 'Escape') { closeTracker(); }
+      }
+
+      trackBtn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        if (tracker.classList.contains('open')) closeTracker();
+        else openTracker();
+      });
+
+      closeBtn.addEventListener('click', function () { closeTracker(); });
+
+      // form submit: open project-local track page in a new tab with query param ?order=ID
+      form.addEventListener('submit', function (ev) {
+        // allow native submit to track.html target="_blank" when JS disabled
+        ev.preventDefault();
+        const id = (input.value || '').trim();
+        if (!id) {
+          input.focus();
+          return;
+        }
+        // build relative URL within the project
+        const url = new URL('track.html', window.location.href);
+        url.searchParams.set('order', id);
+        // open in new tab/window
+        window.open(url.toString(), '_blank', 'noopener');
+        // optional: close the tracker
+        closeTracker();
+      });
+
+    })();
+  </script>
+
+  <!-- Checkout form handler script -->
+  <script>
+    (function(){
+      const overlay = document.getElementById('checkoutOverlay');
+      const form = document.getElementById('checkoutForm');
+      const closeBtn = document.getElementById('closeCheckout');
+      const cancelBtn = document.getElementById('cancelCheckout');
+
+      // expose function to open checkout (called from cart button)
+      window.openCheckout = function(items, total){
+        if(!items) items = [];
+        if(!total) total = 0;
+        // update summary
+        document.getElementById('summaryItems').textContent = items.length;
+        document.getElementById('summaryTotal').textContent = Number(total).toFixed(2);
+        // store items/total for form submission
+        window.__checkoutData = { items, total };
+        // show overlay
+        overlay.style.display = 'flex';
+        form.reset();
+        form.querySelector('input[name="customerName"]').focus();
+      };
+
+      function closeCheckout(){
+        overlay.style.display = 'none';
+        window.__checkoutData = null;
+      }
+
+      closeBtn.addEventListener('click', closeCheckout);
+      cancelBtn.addEventListener('click', closeCheckout);
+      overlay.addEventListener('click', (e)=>{
+        if(e.target === overlay) closeCheckout();
+      });
+
+      // form submission: save order to localStorage
+      form.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const data = window.__checkoutData || { items: [], total: 0 };
+        const formData = new FormData(form);
+
+        const order = {
+          id: 'ORD_' + Date.now(),
+          date: new Date().toISOString(),
+          customerName: formData.get('customerName'),
+          customerEmail: formData.get('customerEmail'),
+          customerPhone: formData.get('customerPhone'),
+          customerAddress: formData.get('customerAddress'),
+          items: data.items || [],
+          total: data.total || 0,
+          status: 'Pending',
+          created: new Date().toISOString()
+        };
+
+        // save to localStorage
+        try{
+          const existing = JSON.parse(localStorage.getItem('promixa_orders') || '[]') || [];
+          existing.unshift(order);
+          localStorage.setItem('promixa_orders', JSON.stringify(existing));
+          // notify admin
+          try{ window.dispatchEvent(new CustomEvent('promixa:orders-updated')); }catch(e){}
+          // notify storage event listeners
+          try{ localStorage.setItem('promixa_last_update', Date.now()); }catch(e){}
+        }catch(e){
+          console.error('checkout save error', e);
+          alert('Error saving order. Please try again.');
+          return;
+        }
+
+        // show success and close
+        alert('Order placed successfully! Order ID: ' + order.id);
+        closeCheckout();
+      });
+
+      // close on Escape
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'Escape' && overlay.style.display !== 'none') closeCheckout();
+      });
+    })();
+  </script>
+
+  <script>
+  (function(){
+    // Add scroll effect to checkout modal
+    function addCheckoutScrollEffect(modal) {
+      const header = modal.querySelector('.checkout-modal-header');
+      const form = modal.querySelector('.checkout-modal-form');
+      if (!header || !form) return;
+
+      // Add progress bar
+      let progress = header.querySelector('.checkout-scroll-progress');
+      if (!progress) {
+        progress = document.createElement('div');
+        progress.className = 'checkout-scroll-progress';
+        header.style.position = 'relative';
+        header.appendChild(progress);
+      }
+
+      function onScroll() {
+        const max = form.scrollHeight - form.clientHeight;
+        const sc = Math.max(0, Math.min(1, (form.scrollTop || 0) / (max || 1)));
+        progress.style.width = (sc * 100) + '%';
+        if (form.scrollTop > 8) header.classList.add('scrolled');
+        else header.classList.remove('scrolled');
+      }
+      form.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      setTimeout(onScroll, 120);
+    }
+
+    // Patch openCheckoutModal to add scroll effect
+    const origOpenCheckoutModal = window.openCheckoutModal;
+    window.openCheckoutModal = function(...args) {
+      origOpenCheckoutModal.apply(this, args);
+      const modal = document.getElementById('checkoutModal');
+      if (modal) addCheckoutScrollEffect(modal);
+    }
+  })();
+  </script>
+
+  <!-- Track Order Modal -->
+  <dialog id="orderTrackerModal" style="
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: rgba(3, 18, 30, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+    animation: modalBackdropIn 0.3s ease;
+  ">
+    <div style="
+      width: 100%;
+      max-width: 600px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 0;
+      box-shadow: 0 30px 80px rgba(160, 32, 240, 0.2);
+      box-sizing: border-box;
+      max-height: 90vh;
+      overflow: auto;
+      animation: modalSlideUp 0.4s cubic-bezier(.2, .9, .3, 1);
+    ">
+      <!-- Header -->
+      <div style="
+        padding: 28px 28px 16px;
+        border-bottom: 1px solid rgba(160, 32, 240, 0.06);
+        background: linear-gradient(135deg, rgba(160, 32, 240, 0.04), rgba(120, 46, 200, 0.02));
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      ">
+        <div>
+          <h2 style="margin: 0; font-size: 24px; font-weight: 800; color: #042238; font-family: 'Montserrat', sans-serif;">Track Order</h2>
+          <div style="font-size: 13px; color: #596074; margin-top: 6px;">Check your order status</div>
+        </div>
+        <button id="closeTrackerModal" style="
+          background: transparent;
+          border: 0;
+          font-size: 32px;
+          cursor: pointer;
+          color: #596074;
+          width: 44px;
+          height: 44px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 12px;
+          transition: all .2s ease;
+          flex-shrink: 0;
+        " onmouseover="this.style.background='rgba(160,32,240,0.08)';this.style.color='var(--primary)'" onmouseout="this.style.background='transparent';this.style.color='#596074'">&times;</button>
+      </div>
+
+      <!-- Content -->
+      <div style="padding: 28px; display: flex; flex-direction: column; gap: 20px; background: #f9fbff;">
+        
+        <!-- Search Form -->
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; color: #042238;">Order ID or Email</label>
+          <input type="text" id="trackerSearchInput" placeholder="Enter Order ID (e.g., ORD_1234567890) or Email" style="
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(160, 32, 240, 0.2);
+            font-size: 14px;
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: all .2s ease;
+            background: #fff;
+          " onfocus="this.style.borderColor='var(--primary)';this.style.boxShadow='0 0 0 4px rgba(160,32,240,0.08)';this.style.background='#fafbff'" onblur="this.style.borderColor='rgba(160,32,240,0.2)';this.style.boxShadow='none';this.style.background='#fff'">
+        </div>
+
+        <!-- Results Container -->
+        <div id="trackerResults" style="
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          max-height: 400px;
+          overflow-y: auto;
+        ">
+          <div style="text-align: center; color: var(--muted); font-size: 14px; padding: 20px;">
+            Enter an Order ID or Email to track your order
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(160, 32, 240, 0.06);">
+          <button type="button" id="trackerClear" style="
+            flex: 1;
+            padding: 13px;
+            background: transparent;
+            color: var(--primary);
+            border: 1.5px solid rgba(160, 32, 240, 0.2);
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all .2s ease;
+          " onmouseover="this.style.borderColor='var(--primary)';this.style.background='rgba(160,32,240,0.04)'" onmouseout="this.style.borderColor='rgba(160,32,240,0.2)';this.style.background='transparent'">Clear</button>
+          <button type="button" id="closeTrackerButton" style="
+            flex: 1;
+            padding: 13px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-600));
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all .2s ease;
+            box-shadow: 0 10px 28px rgba(160, 32, 240, 0.15);
+          " onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 14px 36px rgba(160,32,240,0.22)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 10px 28px rgba(160,32,240,0.15)'">Close</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <style>
+    /* ...existing styles... */
+    
+    .order-status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .order-status-pending {
+      background: rgba(255, 193, 7, 0.1);
+      color: #f57c00;
+    }
+
+    .order-status-processing {
+      background: rgba(33, 150, 243, 0.1);
+      color: #1976d2;
+    }
+
+    .order-status-shipped {
+      background: rgba(76, 175, 80, 0.1);
+      color: #388e3c;
+    }
+
+    .order-status-delivered {
+      background: rgba(76, 175, 80, 0.1);
+      color: #388e3c;
+    }
+
+    .order-status-cancelled {
+      background: rgba(244, 67, 54, 0.1);
+      color: #d32f2f;
+    }
+
+    .order-card {
+      padding: 16px;
+      background: #fff;
+      border: 1px solid rgba(160, 32, 240, 0.08);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .order-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-card-title {
+      font-weight: 700;
+      color: #042238;
+      font-size: 15px;
+    }
+
+    .order-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: #596074;
+    }
+
+    .order-card-meta strong {
+      color: #042238;
+    }
+
+    .order-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(160, 32, 240, 0.06);
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .timeline-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .timeline-item.completed .timeline-dot {
+      background: #4caf50;
+    }
+
+    .timeline-item.pending .timeline-dot {
+      background: #ffc107;
+    }
+
+    .timeline-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .timeline-label strong {
+      color: #042238;
+    }
+
+    .timeline-label span {
+      color: #a0a8b8;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 24px;
+      color: #596074;
+      background: #f9fbff;
+      border-radius: 10px;
+      border: 1px dashed rgba(160, 32, 240, 0.2);
+    }
+  </style>
+
+  <!-- Track Order Modal Handler -->
+  <script>
+    (function() {
+      const trackerModal = document.getElementById('orderTrackerModal');
+      const trackBtn = document.getElementById('trackOrderBtn');
+      const closeBtn = document.getElementById('closeTrackerModal');
+      const closeButton = document.getElementById('closeTrackerButton');
+      const clearBtn = document.getElementById('trackerClear');
+      const searchInput = document.getElementById('trackerSearchInput');
+      const resultsContainer = document.getElementById('trackerResults');
+
+      // Load orders from localStorage
+      function loadOrders() {
+        try {
+          return JSON.parse(localStorage.getItem('promixa_orders') || '[]') || [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      // Format price
+      function formatPrice(price) {
+        return 'PKR ' + Number(price || 0).toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      // Format date
+      function formatDate(dateStr) {
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('en-PK', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+
+      // Get status timeline
+      function getStatusTimeline(status) {
+        const statuses = {
+          'Pending': ['Pending', 'Processing', 'Shipped', 'Delivered'],
+          'Processing': ['Pending', 'Processing', 'Shipped', 'Delivered'],
+          'Shipped': ['Pending', 'Processing', 'Shipped', 'Delivered'],
+          'Delivered': ['Pending', 'Processing', 'Shipped', 'Delivered'],
+          'Cancelled': ['Pending', 'Cancelled']
+        };
+        return statuses[status] || ['Pending'];
+      }
+
+      // Render order card
+      function renderOrderCard(order) {
+        const timeline = getStatusTimeline(order.status);
+        const itemsHtml = (order.items || []).map(item => 
+          `<div style="font-size: 12px; color: #596074;">
+            • ${item.name} (Qty: ${item.quantity || 1}) - ${formatPrice(item.price * (item.quantity || 1))}
+          </div>`
+        ).join('');
+
+        const timelineHtml = timeline.map(status => {
+          const isCompleted = (
+            (status === 'Pending') ||
+            (status === 'Processing' && (order.status === 'Processing' || order.status === 'Shipped' || order.status === 'Delivered')) ||
+            (status === 'Shipped' && (order.status === 'Shipped' || order.status === 'Delivered')) ||
+            (status === 'Delivered' && order.status === 'Delivered') ||
+            (status === 'Cancelled' && order.status === 'Cancelled')
+          );
+
+          return `<div class="timeline-item ${isCompleted ? 'completed' : 'pending'}">
+            <div class="timeline-dot"></div>
+            <div class="timeline-label">
+              <strong>${status}</strong>
+              <span>${isCompleted ? '✓ Completed' : 'Pending'}</span>
+            </div>
+          </div>`;
+        }).join('');
+
+        return `<div class="order-card">
+          <div class="order-card-header">
+            <div>
+              <div class="order-card-title">${order.id}</div>
+              <div class="order-card-meta">
+                <div><strong>${order.customerName}</strong></div>
+                <div>${order.customerEmail}</div>
+              </div>
+            </div>
+            <span class="order-status-badge order-status-${order.status.toLowerCase()}">${order.status}</span>
+          </div>
+
+          <div class="order-card-meta">
+            <div><strong>Order Date:</strong> ${formatDate(order.created || order.date)}</div>
+            <div><strong>Total Amount:</strong> ${formatPrice(order.total)}</div>
+            <div><strong>Items Ordered:</strong> ${order.items ? order.items.length : 0}</div>
+            <div><strong>Payment Method:</strong> ${(order.paymentMethod || 'N/A').replace(/_/g, ' ').toUpperCase()}</div>
+          </div>
+
+          ${itemsHtml ? `<div style="padding-top: 10px; border-top: 1px solid rgba(160,32,240,0.06);">${itemsHtml}</div>` : ''}
+
+          <div class="order-timeline">
+            ${timelineHtml}
+          </div>
+
+          <div style="padding-top: 10px; border-top: 1px solid rgba(160,32,240,0.06); font-size: 12px; color: #a0a8b8;">
+            <strong>Delivery Address:</strong> ${order.customerAddress || 'N/A'}<br>
+            ${order.customerCity ? order.customerCity + ', ' : ''}${order.customerPostal || ''}
+          </div>
+        </div>`;
+      }
+
+      // Search and display orders
+      function searchOrders(query) {
+        const orders = loadOrders();
+        const results = orders.filter(order => 
+          order.id.toLowerCase().includes(query.toLowerCase()) ||
+          order.customerEmail.toLowerCase().includes(query.toLowerCase())
+        );
+
+        if (results.length === 0) {
+          resultsContainer.innerHTML = `<div class="no-results">
+            <div style="font-size: 32px; margin-bottom: 8px;">🔍</div>
+            <div style="font-weight: 600;">No orders found</div>
+            <div style="font-size: 12px; margin-top: 4px;">Try searching with Order ID or Email address</div>
+          </div>`;
+          return;
+        }
+
+        resultsContainer.innerHTML = results.map(order => renderOrderCard(order)).join('');
+      }
+
+      // Event listeners
+      trackBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        trackerModal.style.display = 'flex';
+        searchInput.focus();
+      });
+
+      closeBtn.addEventListener('click', () => {
+        trackerModal.style.display = 'none';
+        searchInput.value = '';
+        resultsContainer.innerHTML = `<div style="text-align: center; color: var(--muted); font-size: 14px; padding: 20px;">
+          Enter an Order ID or Email to track your order
+        </div>`;
+      });
+
+      closeButton.addEventListener('click', () => {
+        trackerModal.style.display = 'none';
+        searchInput.value = '';
+        resultsContainer.innerHTML = `<div style="text-align: center; color: var(--muted); font-size: 14px; padding: 20px;">
+          Enter an Order ID or Email to track your order
+        </div>`;
+      });
+
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        resultsContainer.innerHTML = `<div style="text-align: center; color: var(--muted); font-size: 14px; padding: 20px;">
+          Enter an Order ID or Email to track your order
+        </div>`;
+        searchInput.focus();
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.trim();
+        if (query.length === 0) {
+          resultsContainer.innerHTML = `<div style="text-align: center; color: var(--muted); font-size: 14px; padding: 20px;">
+            Enter an Order ID or Email to track your order
+          </div>`;
+          return;
+        }
+        searchOrders(query);
+      });
+
+      trackerModal.addEventListener('click', (e) => {
+        if (e.target === trackerModal) {
+          trackerModal.style.display = 'none';
+          searchInput.value = '';
+          resultsContainer.innerHTML = `<div style="text-align: center; color: var(--muted); font-size: 14px; padding: 20px;">
+            Enter an Order ID or Email to track your order
+          </div>`;
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && trackerModal.style.display !== 'none') {
+          trackerModal.style.display = 'none';
+          searchInput.value = '';
+          resultsContainer.innerHTML = `<div style="text-align: center; color: var(--muted); font-size: 14px; padding: 20px;">
+            Enter an Order ID or Email to track your order
+          </div>`;
+        }
+      });
+    })();
+  </script>
+
+</body>
+
+</html>

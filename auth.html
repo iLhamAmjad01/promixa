@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Promixa Life Sciences</title>
+  <link rel="icon" type="image/png" href="promixa.png">
+  <link rel="shortcut icon" type="image/png" href="promixa.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Montserrat:wght@600;700&family=Orbitron:wght@700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+
+  <style>
+    /* Auth page layout */
+    body.auth-page {
+      background: linear-gradient(135deg, #f9fbff 0%, rgba(160, 32, 240, 0.04) 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(160, 32, 240, 0.12);
+      overflow: hidden;
+      animation: slideUp 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-header {
+      padding: 28px 28px 20px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(160, 32, 240, 0.06), rgba(120, 46, 200, 0.02));
+      border-bottom: 1px solid rgba(160, 32, 240, 0.08);
+    }
+
+    .auth-header .logo-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .auth-header .logo-section img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .auth-header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #042238;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .auth-header p {
+      margin: 8px 0 0 0;
+      font-size: 13px;
+      color: #596074;
+    }
+
+    .auth-body {
+      padding: 28px;
+    }
+
+    .auth-form {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .auth-form.active {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 13px;
+      color: #042238;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #e6eef8;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(160, 32, 240, 0.08);
+      background: #fafbff;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #a0a8b8;
+    }
+
+    .form-error {
+      font-size: 12px;
+      color: #d32f2f;
+      margin-top: -6px;
+      display: none;
+    }
+
+    .form-group.error input,
+    .form-group.error textarea {
+      border-color: #d32f2f;
+      background: rgba(211, 47, 47, 0.02);
+    }
+
+    .form-group.error .form-error {
+      display: block;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 13px 18px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-600));
+      color: #fff;
+      border: 0;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 10px 28px rgba(160, 32, 240, 0.15);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(160, 32, 240, 0.22);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 13px 18px;
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid #e6eef8;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      background: rgba(160, 32, 240, 0.04);
+    }
+
+    .divider {
+      position: relative;
+      text-align: center;
+      margin: 20px 0;
+      font-size: 13px;
+      color: #a0a8b8;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(160, 32, 240, 0), rgba(160, 32, 240, 0.2), rgba(160, 32, 240, 0));
+      transform: translateY(-50%);
+    }
+
+    .divider span {
+      position: relative;
+      background: #fff;
+      padding: 0 12px;
+      display: inline-block;
+    }
+
+    .auth-links {
+      text-align: center;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(160, 32, 240, 0.06);
+    }
+
+    .auth-links p {
+      margin: 0;
+      font-size: 13px;
+      color: #596074;
+    }
+
+    .auth-links button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+      text-decoration: underline;
+      transition: opacity 0.2s ease;
+      padding: 0;
+    }
+
+    .auth-links button:hover {
+      opacity: 0.8;
+    }
+
+    .success-message {
+      display: none;
+      padding: 16px 14px;
+      background: rgba(76, 175, 80, 0.06);
+      border: 1.5px solid rgba(76, 175, 80, 0.2);
+      border-radius: 12px;
+      font-size: 13px;
+      color: #2e7d32;
+      margin-bottom: 12px;
+      animation: slideUp 0.3s ease;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .checkbox-group label {
+      margin: 0;
+      font-size: 13px;
+      color: #596074;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: normal;
+      font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+      .auth-container {
+        max-width: 100%;
+        border-radius: 16px;
+      }
+
+      .auth-header {
+        padding: 20px 20px 16px;
+      }
+
+      .auth-header h1 {
+        font-size: 20px;
+      }
+
+      .auth-body {
+        padding: 20px;
+      }
+
+      .form-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body class="auth-page">
+  <div class="auth-container">
+    <!-- Header with Logo -->
+    <div class="auth-header">
+      <div class="logo-section">
+        <img src="promixa.png" alt="Promixa Life Sciences logo">
+        <div style="font-weight:700;color:var(--primary);font-size:13px;font-family:'Montserrat',sans-serif">PROMIXA</div>
+      </div>
+      <h1 id="authTitle">Sign In</h1>
+      <p id="authSubtitle">Access your healthcare account</p>
+    </div>
+
+    <!-- Body with Forms -->
+    <div class="auth-body">
+      <!-- Success Message -->
+      <div id="successMessage" class="success-message"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="auth-form active" novalidate>
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" name="email" placeholder="john@example.com" required>
+          <span class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" name="password" placeholder="••••••••" required>
+          <span class="form-error"></span>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="rememberMe" name="rememberMe">
+          <label for="rememberMe">Remember me</label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">✓ Sign In</button>
+        </div>
+
+        <div class="auth-links">
+          <p>Don't have an account? <button type="button" onclick="switchToSignup()" class="auth-link-btn">Create one</button></p>
+          <p style="margin-top:8px"><button type="button" onclick="switchToForgot()" class="auth-link-btn">Forgot password?</button></p>
+        </div>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signupForm" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="signupName">Full Name</label>
+          <input type="text" id="signupName" name="fullName" placeholder="Ahmad" required>
+          <span class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="signupEmail">Email Address</label>
+          <input type="email" id="signupEmail" name="email" placeholder="xxxxxx@gmail.com" required>
+          <span class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="signupPhone">Phone Number</label>
+          <input type="tel" id="signupPhone" name="phone" placeholder="+1 (234) 567-890">
+          <span class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" name="password" placeholder="Min. 8 characters" required>
+          <span class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="signupConfirm">Confirm Password</label>
+          <input type="password" id="signupConfirm" name="confirmPassword" placeholder="Confirm your password" required>
+          <span class="form-error"></span>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="termsAgree" name="terms" required>
+          <label for="termsAgree">I agree to the Terms & Conditions</label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">✓ Create Account</button>
+        </div>
+
+        <div class="auth-links">
+          <p>Already have an account? <button type="button" onclick="switchToLogin()" class="auth-link-btn">Sign in</button></p>
+        </div>
+      </form>
+
+      <!-- FORGOT PASSWORD FORM -->
+      <form id="forgotForm" class="auth-form" novalidate>
+        <p style="font-size:13px;color:#596074;margin:0 0 16px 0">Enter your email address and we'll send you a link to reset your password.</p>
+
+        <div class="form-group">
+          <label for="forgotEmail">Email Address</label>
+          <input type="email" id="forgotEmail" name="email" placeholder="XXXX@example.com" required>
+          <span class="form-error"></span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">📧 Send Reset Link</button>
+          <button type="button" onclick="switchToLogin()" class="btn-secondary">Back</button>
+        </div>
+
+        <div class="auth-links">
+          <p>Remember your password? <button type="button" onclick="switchToLogin()" class="auth-link-btn">Sign in</button></p>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Navigation back to home -->
+  <div style="position:fixed;top:20px;left:20px;z-index:100">
+    <a href="index.html" style="display:flex;align-items:center;gap:8px;color:var(--primary);text-decoration:none;font-weight:600;font-size:13px;transition:opacity 0.2s ease" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+      ← Back to Home
+    </a>
+  </div>
+
+  <!-- Auth Logic -->
+  <script>
+    (function() {
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+      const forgotForm = document.getElementById('forgotForm');
+      const authTitle = document.getElementById('authTitle');
+      const authSubtitle = document.getElementById('authSubtitle');
+      const successMsg = document.getElementById('successMessage');
+
+      // Switch between forms
+      window.switchToLogin = function() {
+        showForm('login');
+      };
+      window.switchToSignup = function() {
+        showForm('signup');
+      };
+      window.switchToForgot = function() {
+        showForm('forgot');
+      };
+
+      function showForm(formName) {
+        // Hide all forms
+        loginForm.classList.remove('active');
+        signupForm.classList.remove('active');
+        forgotForm.classList.remove('active');
+        successMsg.classList.remove('show');
+
+        // Show selected form
+        if (formName === 'login') {
+          loginForm.classList.add('active');
+          authTitle.textContent = 'Sign In';
+          authSubtitle.textContent = 'Access your healthcare account';
+        } else if (formName === 'signup') {
+          signupForm.classList.add('active');
+          authTitle.textContent = 'Create Account';
+          authSubtitle.textContent = 'Join Promixa Life Sciences';
+        } else if (formName === 'forgot') {
+          forgotForm.classList.add('active');
+          authTitle.textContent = 'Reset Password';
+          authSubtitle.textContent = 'We\'ll help you regain access';
+        }
+      }
+
+      // Form validation
+      function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      function validatePassword(password) {
+        return password.length >= 8;
+      }
+
+      function showError(input, message) {
+        const group = input.closest('.form-group');
+        group.classList.add('error');
+        const errorEl = group.querySelector('.form-error');
+        if (errorEl) errorEl.textContent = message;
+      }
+
+      function clearErrors() {
+        document.querySelectorAll('.form-group.error').forEach(g => {
+          g.classList.remove('error');
+          const errorEl = g.querySelector('.form-error');
+          if (errorEl) errorEl.textContent = '';
+        });
+      }
+
+      function showSuccess(message) {
+        successMsg.textContent = message;
+        successMsg.classList.add('show');
+        setTimeout(() => {
+          successMsg.classList.remove('show');
+        }, 4000);
+      }
+
+      // LOGIN FORM
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearErrors();
+
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        let valid = true;
+
+        if (!email) {
+          showError(document.getElementById('loginEmail'), 'Email is required');
+          valid = false;
+        } else if (!validateEmail(email)) {
+          showError(document.getElementById('loginEmail'), 'Invalid email format');
+          valid = false;
+        }
+
+        if (!password) {
+          showError(document.getElementById('loginPassword'), 'Password is required');
+          valid = false;
+        }
+
+        if (valid) {
+          // Simulate login (in production, send to server)
+          try {
+            const users = JSON.parse(localStorage.getItem('promixa_users') || '[]');
+            const user = users.find(u => u.email === email);
+            if (user && user.password === password) {
+              localStorage.setItem('promixa_currentUser', JSON.stringify({ email: user.email, name: user.name }));
+              showSuccess('✓ Login successful! Redirecting...');
+              setTimeout(() => {
+                window.location.href = 'index.html';
+              }, 1500);
+            } else {
+              showError(document.getElementById('loginEmail'), 'Invalid email or password');
+            }
+          } catch (err) {
+            alert('An error occurred. Please try again.');
+          }
+        }
+      });
+
+      // SIGNUP FORM
+      signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearErrors();
+
+        const name = document.getElementById('signupName').value.trim();
+        const email = document.getElementById('signupEmail').value.trim();
+        const phone = document.getElementById('signupPhone').value.trim();
+        const password = document.getElementById('signupPassword').value;
+        const confirmPassword = document.getElementById('signupConfirm').value;
+        const termsAgree = document.getElementById('termsAgree').checked;
+        let valid = true;
+
+        if (!name) {
+          showError(document.getElementById('signupName'), 'Full name is required');
+          valid = false;
+        }
+
+        if (!email) {
+          showError(document.getElementById('signupEmail'), 'Email is required');
+          valid = false;
+        } else if (!validateEmail(email)) {
+          showError(document.getElementById('signupEmail'), 'Invalid email format');
+          valid = false;
+        }
+
+        if (!validatePassword(password)) {
+          showError(document.getElementById('signupPassword'), 'Password must be at least 8 characters');
+          valid = false;
+        }
+
+        if (password !== confirmPassword) {
+          showError(document.getElementById('signupConfirm'), 'Passwords do not match');
+          valid = false;
+        }
+
+        if (!termsAgree) {
+          showError(document.getElementById('termsAgree').closest('.form-group'), 'You must agree to the terms');
+          valid = false;
+        }
+
+        if (valid) {
+          try {
+            const users = JSON.parse(localStorage.getItem('promixa_users') || '[]');
+            if (users.some(u => u.email === email)) {
+              showError(document.getElementById('signupEmail'), 'Email already registered');
+              return;
+            }
+            users.push({ name, email, phone, password });
+            localStorage.setItem('promixa_users', JSON.stringify(users));
+            localStorage.setItem('promixa_currentUser', JSON.stringify({ email, name }));
+            showSuccess('✓ Account created successfully! Redirecting...');
+            setTimeout(() => {
+              window.location.href = 'index.html';
+            }, 1500);
+          } catch (err) {
+            alert('An error occurred. Please try again.');
+          }
+        }
+      });
+
+      // FORGOT PASSWORD FORM
+      forgotForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearErrors();
+
+        const email = document.getElementById('forgotEmail').value.trim();
+        let valid = true;
+
+        if (!email) {
+          showError(document.getElementById('forgotEmail'), 'Email is required');
+          valid = false;
+        } else if (!validateEmail(email)) {
+          showError(document.getElementById('forgotEmail'), 'Invalid email format');
+          valid = false;
+        }
+
+        if (valid) {
+          try {
+            const users = JSON.parse(localStorage.getItem('promixa_users') || '[]');
+            const userExists = users.some(u => u.email === email);
+            if (userExists) {
+              showSuccess('✓ Reset link sent to your email!');
+              setTimeout(() => {
+                showForm('login');
+                document.getElementById('loginEmail').value = email;
+              }, 2000);
+            } else {
+              showError(document.getElementById('forgotEmail'), 'Email not found');
+            }
+          } catch (err) {
+            alert('An error occurred. Please try again.');
+          }
+        }
+      });
+
+      // Auto-fill demo credentials (optional, for testing)
+      if (localStorage.getItem('promixa_demoMode')) {
+        document.getElementById('loginEmail').value = 'demo@promixa.com';
+        document.getElementById('loginPassword').value = 'demo1234';
+      }
+    })();
+  </script>
+
+</body>
+
+</html>

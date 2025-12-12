@@ -1,0 +1,74 @@
+[
+  {
+    "id": "p1",
+    "name": "Aspirin 325mg Tablets",
+    "category": "Medicine",
+    "price": 7.99,
+    "description": "Pain reliever and fever reducer. 100 coated tablets per bottle. For occasional relief of minor aches and pains.",
+    "image": "moringa4.webp",
+    "stock": 120
+  },
+  {
+    "id": "p2",
+    "name": "Digital Oral Thermometer",
+    "category": "Device",
+    "price": 14.5,
+    "description": "Fast, accurate digital thermometer with flexible tip and fever alarm. Suitable for all ages.",
+    "image": "promixa.png",
+    "stock": 45
+  },
+  {
+    "id": "p3",
+    "name": "Automatic Blood Pressure Monitor",
+    "category": "Device",
+    "price": 59.99,
+    "description": "Upper-arm blood pressure monitor with large display, memory for 120 readings and irregular heartbeat detection.",
+    "image": "promixa.png",
+    "stock": 0
+  },
+  {
+    "id": "p4",
+    "name": "Vitamin D3 2000 IU",
+    "category": "Supplement",
+    "price": 12.0,
+    "description": "Essential vitamin D supplement to support bone health and immune function. 120 softgels.",
+    "image": "moringa.3.webp",
+    "stock": 200
+  },
+  {
+    "id": "p5",
+    "name": "First Aid Kit (Compact)",
+    "category": "First Aid",
+    "price": 24.99,
+    "description": "Compact first aid kit for home or travel. Includes bandages, antiseptic wipes, scissors, tweezers and more.",
+    "image": "moringa.features products1.webp",
+    "stock": 75
+  },
+  {
+    "id": "p6",
+    "name": "70% Alcohol Hand Sanitizer (500ml)",
+    "category": "Hygiene",
+    "price": 8.75,
+    "description": "Fast-acting hand sanitizer with 70% alcohol for effective germ protection. Gentle on skin.",
+    "image": "moringa.features products1.webp",
+    "stock": 300
+  },
+  {
+    "id": "p7",
+    "name": "Reusable Medical Face Mask (Pack of 3)",
+    "category": "PPE",
+    "price": 15.0,
+    "description": "Three-layer reusable face masks with adjustable nose bridge and ear loops. Machine washable.",
+    "image": "moringa.3.webp",
+    "stock": 150
+  },
+  {
+    "id": "p8",
+    "name": "Pulse Oximeter",
+    "category": "Device",
+    "price": 29.95,
+    "description": "Portable fingertip pulse oximeter for monitoring oxygen saturation (SpO2) and pulse rate. LED display.",
+    "image": "moringa.3.webp",
+    "stock": 60
+  }
+]
